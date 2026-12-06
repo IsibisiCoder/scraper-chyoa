@@ -1,0 +1,308 @@
+"""create html sites"""
+#(c) 2025-2026 by IsibisiCoder, MIT-License, https://github.com/IsibisiCoder
+from datetime import datetime
+import time
+
+from util import save
+
+class ChyoaHtml:
+    """class ChyoaHtml"""
+
+    @staticmethod
+    def create_html(config, story, node, first_page=False):
+        htmltext = []
+        htmltext = ChyoaHtml.create_html_head(config, htmltext, story, node, first_page)
+        htmltext = ChyoaHtml.create_javascript(htmltext)
+        htmltext = ChyoaHtml.create_html_body(config, story, htmltext, node, first_page)
+        htmltext.append("</body></html>")
+        return htmltext
+
+    @staticmethod
+    def create_html_head(config, htmltext, story, node, first_page=False):
+        """create html body with title"""
+        htmltext.append("<!DOCTYPE html>\n")
+        htmltext.append(f'<html><head><meta charset="utf-8"><meta name="generator" content="{config.version}">\n')
+        if first_page:
+            htmltext.append(f"<title>{story.story_title}</title>\n")
+        else:
+            htmltext.append(f"<title>{node.value.title} - {node.value.header2}</title>\n")
+        htmltext.append('<link rel="stylesheet" href="style.css">\n')
+        htmltext.append("</head><body>\n")
+        if first_page:
+            if story.story_image:
+                htmltext.append(f'<div class="cover"><img src="{story.story_image}" alt="Image of {story.story_title}" /></div>\n')
+            if story.story_title:
+                htmltext.append(f'<h1 class="storytitle">{story.story_title}</h1>\n')
+        return htmltext
+
+    @staticmethod
+    def create_html_body(config, story, htmltext, node, first_page=False):
+        """get html content of one chapter"""
+        if first_page:
+            htmltext = ChyoaHtml.create_meta(htmltext, story, node, config)
+
+        htmltext.append('\n<aside><div class="description">')
+        if not first_page:
+            htmltext.append(f'<div class="storytitleshort"><b>| Story: {story.story_title}</b></div>\n')
+        htmltext = ChyoaHtml.create_description_chapter_body(htmltext, node)
+        if first_page:
+            htmltext = ChyoaHtml.create_description_story_body(htmltext, node, config)
+            htmltext = ChyoaHtml.create_personal_tags_story_body(htmltext, story, node)
+        htmltext.append('</div></aside>\n')
+
+        htmltext.append(f'<p id={str(node.value.chapter_id)} class="storyheader2">')
+        if node.value.header2 and node.value.header2.strip():
+            htmltext.append(f'{node.value.header2}')
+        htmltext.append('</p>')
+        if node.value.header1 and node.value.header1.strip():
+            htmltext.append(f'<div class="storyheader1">{node.value.header1}</div>')
+
+        htmltext.append(f'<div class="chapterheader">{node.value.title.strip()}')
+        if node.value.meta.author.strip():
+            htmltext.append(f" by {node.value.meta.author}")
+            if node.value.meta.published_time_short != "" or node.value.meta.modified_time_short != "":
+                htmltext.append('<span class="publisheddate">')
+                published_time = ""
+                if node.value.meta.published_time_short != "":
+                    published_time = f" created on {node.value.meta.published_time_short}"
+                if node.value.meta.published_time_short != "" and node.value.meta.modified_time_short != "":
+                    published_time = f"{published_time}, "
+                if node.value.meta.modified_time_short != "":
+                    published_time = f"{published_time}updated on {node.value.meta.modified_time_short}"
+                htmltext.append(published_time)
+                htmltext.append('</span>')
+        htmltext.append("</div>")
+
+        htmltext.append('<hr>')
+        htmltext.append(f'<section>{node.value.content}</section>')
+        htmltext.append('<hr>')
+        htmltext.append(f'<div class="question-header">{node.value.question}</div>')
+        htmltext.append('<div class="question-content">')
+        for links in node.value.links:
+            chp = links.chapter
+            fn = ""
+            if chp is not None:
+                fn = links.chapter.filename
+                #print(f"filelink: {fn}")
+            htmltext.append(f'<div class="list-item anker-text"><a href="{fn}">{links.link_text}</a></div>')
+        htmltext.append('<br><hr>')
+        if node.parent is not None and node.parent.value is not None and node.parent.value.filename is not None:
+            htmltext.append(f'<div class="list-item-previous"><a href="{node.parent.value.filename}" class="anker-text-map-start">Previous Chapter</a></div>')
+
+        htmltext.append(f'<div class="list-item-previous"><a href="{story.root_chapter.filename}" class="anker-text-map-start">Start Over</a></div>')
+        if story.filename_map:
+            htmltext.append(f'<div class="list-item-previous"><a href="{story.filename_map}" class="anker-text-map-start">Map</a></div>')
+        htmltext.append("</div>\n")
+        return htmltext
+
+    @staticmethod
+    def create_map(debug, story, node, config):
+        htmltext = []
+        if debug:
+            print(f"Map-filename: {story.filename_map}")
+            print(f"Map-foldername: {story.folderpath_story}")
+        htmltext = ChyoaHtml.create_map_head(htmltext, story)
+        if story.story_title:
+            htmltext.append(f'<h1 class="storytitle">Story: {story.story_title}</h1>')
+        htmltext = ChyoaHtml.create_map_body(debug, htmltext, story, node, config)
+        htmltext.append("</body></html>")
+        save(story.folderpath_story, story.filename_map, node, htmltext, config.override_html_sites)
+
+    @staticmethod
+    def create_map_body(debug, htmltext, story, node, config):
+        htmltext.append('\n<div class="description">')
+        htmltext = ChyoaHtml.create_description_chapter_body(htmltext, node)
+        htmltext = ChyoaHtml.create_description_story_body(htmltext, node, config)
+        htmltext = ChyoaHtml.create_personal_tags_story_body(htmltext, story, node)
+        htmltext.append('</div>\n')
+
+        htmltext.append('<hr>')
+        htmltext.append('<div class="toggleButton"><button id="toggleAll">Expand all</button></div>')
+        style = "margin-left: 30px;"
+        htmltext.append(f'<div class="map" style="{style}">')
+        htmltext = ChyoaHtml.create_map_links(debug, node, htmltext, True)
+        htmltext.append('</div>')
+        return htmltext
+
+    @staticmethod
+    def create_map_head(htmltext, story):
+        htmltext.append("<!DOCTYPE html>")
+        htmltext.append("<html><head><meta charset='utf-8'>")
+        htmltext.append(f"<title>{story.story_title}</title>")
+        htmltext.append('<link rel="stylesheet" href="style.css">')
+        htmltext = ChyoaHtml.create_javascript(htmltext)
+        htmltext.append('</head><body>')
+        return htmltext
+
+    @staticmethod
+    def create_map_links(debug, node, htmltext, follow, level=0):
+        """create links"""
+        linktext = node.value.header1
+
+        if not linktext:
+            linktext = node.value.title
+        additional_text = ""
+        if node.value.meta:
+            if node.value.meta.author:
+                additional_text = additional_text + f'<span class="author-link">by {node.value.meta.author}</span>'
+            if node.value.meta.published_time_short or node.value.meta.modified_time_short:
+                published_time = '<span class="publisheddate-link">'
+                if node.value.meta.published_time_short:
+                    published_time = f"{published_time} (created on {node.value.meta.published_time_short}"
+                if node.value.meta.published_time_short and node.value.meta.modified_time_short:
+                    published_time = f"{published_time},   "
+                if node.value.meta.modified_time_short:
+                    published_time = f"{time}updated on {node.value.meta.published_time_short}"
+                published_time = published_time + '</span>'
+
+        style = "margin-left: 30px;"
+        #display = "display: block;"
+        htmltext.append('<div class="node">')
+        if follow:
+            childrenlen = len(node.children)
+            htmltext = ChyoaHtml.create_button(htmltext, node.value.filename, node.value.chapter_id, node.value.title + " - " + linktext, additional_text, (childrenlen>0))
+            if childrenlen > 0:
+                htmltext.append(f'<div class="children" style="{style}">')
+            for child in node.children:
+                follow = not child.value.redirect
+                htmltext = ChyoaHtml.create_map_links(debug, child, htmltext, follow, level + 1)
+            if childrenlen > 0:
+                htmltext.append('</div>')
+        htmltext.append('</div>')
+        return htmltext
+
+    @staticmethod
+    def create_button(htmltext, url, story_id, linktext, additional_text, show_button):
+        """create toogle button"""
+        htmltext.append('<div class="item">')
+        if show_button:
+            htmltext.append('<button class="toggle"> ▶ </button>')
+            #htmltext.append(f'<button class="toggle"> ▼ </button>')
+        else:
+            htmltext.append('<span class="withoutbutton"> </span>')
+        #if multiple_pages:
+        htmltext.append(f'<a href="{url}">{linktext}</a> {additional_text}')
+        #else:
+        #    htmltext.append(f'<a href="#{story_id}">{linktext}</a> {additional_text}')
+        htmltext.append('</div>')
+        return htmltext
+
+    @staticmethod
+    def create_personal_tags_story_body(htmltext, story, node):
+        if story.personal_tags:
+            htmltext.append('<div class="personal-tags">')
+            for key, value in story.personal_tags.items():
+                if not value:
+                    continue
+                htmltext.append(f'| <b>{key}</b>: {value} ')
+            htmltext.append('</div>')
+        return htmltext
+
+    @staticmethod
+    def create_meta(htmltext, story, node, config):
+        """create meta-tags of one chapter"""
+        htmltext.append(f'\n<meta name="story" content="{story.story_title}">\n')
+        htmltext.append(f'<meta name="title" content="{node.value.title}">\n')
+        htmltext.append(f'<meta name="author" content="{node.value.meta.author}">\n')
+        htmltext.append(f'<meta name="language" content="{node.value.meta.language}">\n')
+        if node.value.meta.tag.strip():
+            htmltext.append(f'<meta name="tag" content="{node.value.meta.tag}">\n')
+        if node.value.meta.category.strip():
+            htmltext.append(f'<meta name="category" content="{node.value.meta.category}">\n')
+        if node.value.meta.published_time_short.strip():
+            htmltext.append(f'<meta name="published_time" content="{node.value.meta.published_time_short}">\n')
+        if node.value.meta.modified_time_short.strip():
+            htmltext.append(f'<meta name="modified_time" content="{node.value.meta.modified_time_short}">\n')
+        htmltext.append(f'<meta name="likes" content="{node.value.meta.likes}">\n')
+        htmltext.append(f'<meta name="views" content="{node.value.meta.views}">\n')
+        htmltext.append(f'<meta name="scraper_date" content="{datetime.now().strftime('%Y-%m-%d')}">\n')
+
+        if story.personal_tags:
+            for key, value in story.personal_tags.items():
+                if not value:
+                    continue
+                personal_tag_value = value.replace("<br>", "").replace("<b>", "").replace("</b>", "").replace("<i>",
+                                                                                                              "").replace(
+                    "</i>", "").replace("<u>", "").replace("</u>", "")
+                htmltext.append(f'<meta name="{key}" content="{personal_tag_value}">\n')
+
+        return htmltext
+
+    @staticmethod
+    def create_javascript(htmltext):
+        """create the javascript"""
+        htmltext.append('\n<script>')
+        htmltext.append('document.addEventListener("DOMContentLoaded", function () {')
+        htmltext.append('    const storageKey = "chyoa-scraper-" + document.title;')
+        htmltext.append('    const toggles = document.querySelectorAll(".toggle");')
+        htmltext.append('    const toggleAllBtn = document.getElementById("toggleAll");')
+        htmltext.append('    const childrenLists = document.querySelectorAll(".children");')
+        htmltext.append('    let allOpen = sessionStorage.getItem(storageKey) === true;')
+        htmltext.append('    toggles.forEach(btn => {')
+        htmltext.append('        btn.addEventListener("click", function () {')
+        htmltext.append('            const children = this.closest(".node").querySelector(":scope > .children");')
+        htmltext.append('            if (!children) return;')
+        htmltext.append('            const isOpen = children.classList.toggle("open");')
+        htmltext.append('            updateArrow(this, isOpen);')
+        htmltext.append('        });')
+        htmltext.append('    });')
+        htmltext.append('    toggleAllBtn.addEventListener("click", function () {')
+        htmltext.append('        allOpen = !allOpen;')
+        htmltext.append('        childrenLists.forEach(children => {')
+        htmltext.append('            children.classList.toggle("open", allOpen);')
+        htmltext.append('        });')
+        htmltext.append('        toggles.forEach(btn => {')
+        htmltext.append('            updateArrow(btn, allOpen);')
+        htmltext.append('        });')
+        htmltext.append('        this.textContent = allOpen ? "Collapse all" : "Expand all";')
+        htmltext.append('        sessionStorage.setItem(storageKey, allOpen);')
+        htmltext.append('    });')
+        htmltext.append('    function updateArrow(button, isOpen) {')
+        htmltext.append('        button.textContent = isOpen')
+        htmltext.append('            ? button.textContent.replace("▶", "▼")')
+        htmltext.append('            : button.textContent.replace("▼", "▶");')
+        htmltext.append('    }')
+        htmltext.append('    toggleAllBtn.click(); ')
+        htmltext.append('});')
+        htmltext.append('</script>\n\n')
+        return htmltext
+
+    @staticmethod
+    def create_description_story_body(htmltext, node, config):
+        if node.value.meta.description:
+            htmltext.append(f'<div>| <b>Description</b>: {node.value.meta.description}</div>')
+        properties = "<div>"
+        if node.value.meta.category:
+            properties = properties + f'| <b>Category</b>: {node.value.meta.category} '
+        if node.value.meta.pov:
+            properties = properties + f'| <b>Pov</b>: {node.value.meta.pov} '
+        if node.value.meta.language:
+            properties = properties + f'| <b>Language</b>: {node.value.meta.language} '
+        if config.translate:
+            if node.value.meta.translate_from:
+                properties = properties + f'| <b>translate from</b>: {node.value.meta.translate_from} '
+                if node.value.meta.translate_with:
+                    properties = properties + f'; {node.value.meta.translate_with} '
+        if node.value.meta.url:
+            properties = properties + f'| <b>Url</b>: <a href="{node.value.meta.url}" target="_blank">{node.value.meta.url}</a> '
+        properties = properties + "</div>"
+        htmltext.append(properties)
+
+        return htmltext
+
+    @staticmethod
+    def create_description_chapter_body(htmltext, node):
+        if node.value.meta.author:
+            htmltext.append(f'| <b>Author</b>: {node.value.meta.author} ')
+        if node.value.meta.published_time_short:
+            htmltext.append(f'| <b>Created</b>: {node.value.meta.published_time_short} ')
+        if node.value.meta.modified_time_short:
+            htmltext.append(f'| <b>Modified</b>: {node.value.meta.modified_time_short} ')
+        if node.value.meta.likes:
+            htmltext.append(f'| <b>Likes</b>: {node.value.meta.likes} ')
+        if node.value.meta.views:
+            htmltext.append(f'| <b>Views</b>: {node.value.meta.views} ')
+        if node.value.meta.tag:
+            htmltext.append(f'<div class="tag">| <b>Tags</b>: {node.value.meta.tag}</div>\n')
+
+        return htmltext

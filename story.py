@@ -33,7 +33,7 @@ class Story:
         self.parent_filename = ""
         self.parent_id = ""
         self.text = ""
-        self.start_site = ""
+        self.root_chapter = None
         self.story_image = ""
         self.created = ""
 
@@ -45,25 +45,32 @@ class Story:
         self.story_header1 = story_header1
         self.story_header2 = story_header2
 
-    def set_content(self,
-            meta,
-            foldername_story_with_id,
-            filename_map,
-            filename_total):
-        self.meta = meta
-        self.foldername_story_with_id = foldername_story_with_id
-        self.filename_map = filename_map
-        self.filename_total = filename_total
-
     def set_personal_settings(self, personal_settings, personal_tags, images_replacement_url):
         self.personal_settings = personal_settings
         self.personal_tags = personal_tags
         self.images_replacement_url = images_replacement_url
 
-    def set(self, story_image, filename, startsite):
+    def set(self, story_image, filename, root_chapter):
         self.story_image = story_image
         self.filename = filename
-        self.start_site = startsite
+        self.root_chapter = root_chapter
+
+    def set_story_foldername(self, url, foldername_story):
+        if len(foldername_story) > 100:
+            foldername_story = foldername_story[0:100]
+
+        foldername_story = foldername_story.strip("-")
+        # Determine the ID of the home page from the URL (the number after the period)
+        id_of_startsite = url.split(".")[-1]
+        if id_of_startsite:
+            foldername_story_with_id = f"{foldername_story}_({id_of_startsite})"
+        else:
+            foldername_story_with_id = foldername_story
+
+        self.foldername_story_with_id = foldername_story_with_id
+        self.filename_map = foldername_story + "-map.html"
+        self.filename_total = foldername_story + "-total.html"
+        return
 
 
     def create_folder(self, foldername_story):
@@ -89,8 +96,3 @@ class Story:
         foldername_images_shadow_copy = self.config.foldername_images_shadow_copy
         os.makedirs(foldername_images_shadow_copy, exist_ok=True)
         self.foldername_images_shadow_copy = foldername_images_shadow_copy
-
-    #def create_folder_personal_settings(self, foldername_story):
-    #    self.folderpath_personal_settings = os.path.join(self.config.foldername_personal_settings, foldername_story)
-    #    os.makedirs(self.config.foldername_personal_settings, exist_ok=True)
-    #    os.makedirs(self.folderpath_personal_settings, exist_ok=True)

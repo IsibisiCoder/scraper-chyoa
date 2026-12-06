@@ -4,12 +4,16 @@ class Links:
             link_text,
             url):
         self.link_text = link_text
+        self.chapter = None
         self.url = url
         self.redirect = False
 
     def set_redirect(self, redirect, url):
         self.redirect = redirect
         self.url = url
+
+    def set_chapter(self, chapter):
+        self.chapter = chapter
 
 class Chapter:
     def __init__(
@@ -33,7 +37,6 @@ class Chapter:
         self.meta = None
         self.content = ""
         self.question = ""
-        self.content = ""
         self.filename = ""
         self.parent_chapter_id = ""
 
@@ -44,10 +47,12 @@ class Chapter:
         self.header2 = header2
         self.meta = meta
 
-    def set_header(self, title, header1, header2, meta):
-        self.title = title
+    def set_header(self, header1, header2):
         self.header1 = header1
         self.header2 = header2
+
+    def set_title_and_meta(self, title, meta):
+        self.title = title
         self.meta = meta
 
     def add_link(self, link_text, url):
@@ -57,10 +62,10 @@ class Chapter:
     def set_links_checked(self, links_checked):
         self.links_checked = links_checked
 
-    def set_redirect(self, redirect, url):
+    def set_redirect(self, redirect, url, new_url):
         for link in self.links:
             if link.url == url:
-                link.set_redirect(redirect, url)
+                link.set_redirect(redirect, new_url)
 
     def set_soup(self, soup):
         self.soup = soup
@@ -69,4 +74,4 @@ class Chapter:
         self.question = question
 
     def set_filename(self, filename):
-        self.filename = filename
+        self.filename = f"{self.counter:04d}-{self.title.replace(" ", "_").strip()}-{filename}"

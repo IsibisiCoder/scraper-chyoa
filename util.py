@@ -60,7 +60,7 @@ def get_filename_from_url(url, folder):
 
 
 # save image, return local filename
-def download_image(debug, config, root_story, img_url):
+def download_image(debug, config, story, img_url):
     # remove markdown syntax, if markdown detected
     if img_url.startswith("![](<") or img_url.startswith("[![](<")  or img_url.startswith("[]"):
         _, _, img_url = img_url.partition(')')
@@ -75,23 +75,25 @@ def download_image(debug, config, root_story, img_url):
             print(f"                Ignore image url is in ignore list: {img_url}")
         return ""
 
-    replacement_img_url, is_replacement = get_image_url_if_replacement_image_exists(root_story.images_replacement_url, img_url)
+    replacement_img_url, is_replacement = get_image_url_if_replacement_image_exists(story.images_replacement_url, img_url)
     img_url_replace = replacement_img_url
     if debug and is_replacement and config.show_skip_loading_image:
+        print(f"                img_url_replace: {img_url_replace}")
         print(f"                image url is in replacement list, image-url: {img_url}")
 
     if img_url_replace == "" and not config.connect_invalid_image_empty_image:
         return ""
 
-    os.makedirs(root_story.folderpath_image, exist_ok=True)
+    os.makedirs(story.folderpath_image, exist_ok=True)
 
-    filename = get_filename_from_url(img_url, root_story.folderpath_image)
-    filepath = os.path.join(root_story.folderpath_image, filename)
+    filename = get_filename_from_url(img_url, story.folderpath_image)
+    filepath = os.path.join(story.folderpath_image, filename)
     filepath_relativ = os.path.join(config.foldername_image, filename)
     if debug:
         print(f"Image filepath: {filepath}")
         print(f"filepath relativ: {filepath_relativ}")
         print(f"laenge: {len(filename)}")
+        print(f"is_replacement: {is_replacement}")
 
     if not is_replacement:
         if debug:
@@ -117,8 +119,8 @@ def download_image(debug, config, root_story, img_url):
                         shutil.copy2(src=config.empty_image, dst=filepath)
                     else:
                         filepath_relativ = ""
-                    if root_story.personal_settings:
-                        root_story.personal_settings.write_personal_settings_with_ignore_url(img_url)
+                    if story.personal_settings:
+                        story.personal_settings.write_personal_settings_with_ignore_url(img_url)
                 return ""
             img_data.raise_for_status()
             with open(filepath, "wb") as f:
@@ -126,11 +128,15 @@ def download_image(debug, config, root_story, img_url):
                     f.write(chunk)
             if debug:
                 print(f"image saved: {filepath}")
+                print(f"foldername_images_shadow_copy: {config.foldername_images_shadow_copy}")
+                print(f"shadow copy image: {filepath}")
 
             if config.foldername_images_shadow_copy:
-                dest_pfad = copy_shadow_image(config, filepath, filename)
-                if config.connect_always_images and root_story.personal_settings:
-                    root_story.personal_settings.write_personal_settings_with_ignore_url(img_url, dest_pfad)
+                dest_pfad = copy_shadow_image(config, story, filepath, filename)
+                if config.connect_always_images and story.personal_settings:
+                    if debug:
+                        print(f"write_personal_settings_with_ignore_url: {img_url} - {dest_pfad}")
+                    story.personal_settings.write_personal_settings_with_ignore_url(img_url, dest_pfad)
 
         except requests.exceptions.HTTPError as err_http:
             if config.show_error_loading_image:
@@ -139,8 +145,8 @@ def download_image(debug, config, root_story, img_url):
                 shutil.copy2(src=config.empty_image, dst=filepath)
             else:
                 filepath_relativ = ""
-            if root_story.personal_settings:
-                root_story.personal_settings.write_personal_settings_with_ignore_url(img_url)
+            if story.personal_settings:
+                story.personal_settings.write_personal_settings_with_ignore_url(img_url)
         except requests.exceptions.ConnectionError:
             if config.show_error_loading_image:
                 print(f"                ConnectionError image: Please check your connection or the url. {img_url}")
@@ -148,8 +154,8 @@ def download_image(debug, config, root_story, img_url):
                 shutil.copy2(src=config.empty_image, dst=filepath)
             else:
                 filepath_relativ = ""
-            if root_story.personal_settings:
-                root_story.personal_settings.write_personal_settings_with_ignore_url(img_url)
+            if story.personal_settings:
+                story.personal_settings.write_personal_settings_with_ignore_url(img_url)
         except requests.exceptions.Timeout:
             if config.show_error_loading_image:
                 print(f"                Timeout image: The website has an timeout: {img_url}")
@@ -157,8 +163,8 @@ def download_image(debug, config, root_story, img_url):
                 shutil.copy(src=config.empty_image, dst=filepath)
             else:
                 filepath_relativ = ""
-            if root_story.personal_settings:
-                root_story.personal_settings.write_personal_settings_with_ignore_url(img_url)
+            if story.personal_settings:
+                story.personal_settings.write_personal_settings_with_ignore_url(img_url)
         except Exception as err:
             if config.show_error_loading_image:
                 print(f"                An unexpected error occurred while loading image: {img_url}: {err}")
@@ -166,10 +172,10 @@ def download_image(debug, config, root_story, img_url):
                 shutil.copy2(src=config.empty_image, dst=filepath)
             else:
                 filepath_relativ = ""
-            if root_story.personal_settings:
+            if story.personal_settings:
                 #print(f"p: {root_story.personal_settings.personal_settings_file}")
                 #root_story.personal_settings.write_personal_settings_with_ignore_url(img_url)
-                root_story.personal_settings.write_personal_settings_with_ignore_url(img_url)
+                story.personal_settings.write_personal_settings_with_ignore_url(img_url)
     else:
         if img_url_replace == "":
             shutil.copy2(src=config.empty_image, dst=filepath)
@@ -186,8 +192,8 @@ def download_image(debug, config, root_story, img_url):
 
     return filepath_relativ
 
-def copy_shadow_image(config, filepath, filename):
-    foldername_images_shadow = f"{config.foldername_images_shadow_copy}/{config.foldername_story_with_id}"
+def copy_shadow_image(config, story, filepath, filename):
+    foldername_images_shadow = f"{config.foldername_images_shadow_copy}/{story.foldername_story_with_id}"
     os.makedirs(foldername_images_shadow, exist_ok=True)
     filepath_images_shadow = os.path.join(foldername_images_shadow, filename)
 
@@ -228,6 +234,7 @@ def save(foldername, filename, node, html, html_site_override):
     if not html:
         return
     filepath = os.path.join(foldername, filename)
+    #print(f"filepath: {filepath}")
     file_exists = os.path.exists(filepath)
     if not file_exists or html_site_override:
         if file_exists:
