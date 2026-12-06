@@ -4,12 +4,15 @@ import re
 import time
 import random
 import os
+import json
+from typing import Any
+
 import requests
 from bs4 import BeautifulSoup
 from collections import deque
 
 from story import Story
-from chapter import Chapter
+from chapter import Chapter, Links
 from chyoa_html import ChyoaHtml
 from chyoa_epub import ChyoaEpub
 from meta import Meta
@@ -125,41 +128,7 @@ class Chyoa:
 #                    print("[Generate EPUB]")
 #                    self.save_epub(debug, config, story, root_node)
 
-                filepath = os.path.join(story.folderpath_story, "content.txt")
-                if debug:
-                    print(f"saving to  {filepath}")
-                debug = False
-                with open(filepath, 'w', encoding='utf-8') as f:
-                    f.write(f"Story: {story.story_title}\n")
-                    for node in queue:
-                        if debug:
-                            print("-----------------------------------------")
-                            print(f"Chapter {node.value.counter}-{node.value.chapter_id}-{node.value.title} => {node.value.url} => {node.value.filename}")
-                            if node.value.links:
-                                for link in node.value.links:
-                                    print(f"  link_text: {link.link_text}")
-                                    print(f"  URL: {link.url}")
-                                    print(f"  Chapter: {link.chapter.filename}")
-
-                        f.write(f"Chapter: {node.value.title}\n")
-                        f.write(f"Filename: {node.value.filename}\n")
-                        f.write(f"URL: {node.value.url}\n")
-                        f.write(f"headers1: {node.value.header1}\n")
-                        f.write(f"headers2: {node.value.header2}\n")
-                        f.write(f"Question: {node.value.question}\n")
-                        f.write("Links\n")
-                        if node.value.links:
-                            for link in node.value.links:
-                                f.write(f"link_text: {link.link_text}\n")
-                                f.write(f"URL: {link.url}\n")
-                        if node.value.meta is not None:
-                            f.write(f"{node.value.meta.author}\n")
-                            f.write(f"{node.value.meta.published_time}\n")
-                            f.write(f"{node.value.meta.modified_time}\n")
-
-                        if node.value.soup is not None:
-                            f.write(f"Soap: {node.value.soup}\n")
-                            f.write(f"Content: {node.value.content}\n")
+                self.save_nodes(debug, queue, story)
 
                 #print(f"Root-ch {root_node.value.chapter_id}-{root_node.value.counter}-{root_node.value.link_text} => {root_node.value.url}")
                 #for node in root_node.children:
@@ -175,6 +144,126 @@ class Chyoa:
             except requests.RequestException as e:
                 print(f"[ERROR]         Error loading {url}: {e}")
         print("[finished]")
+
+    @staticmethod
+    def save_nodes(debug: bool | Any, queue: deque[Node], story: Story) -> bool:
+        """Save the queue and its node tree as JSON."""
+        filepath = os.path.join(story.folderpath_story, "content.json")
+        if debug:
+            print(f"saving to  {filepath}")
+
+        node_indexes = {id(node): index for index, node in enumerate(queue)}
+        chapter_indexes = {
+            id(node.value): index
+            for index, node in enumerate(queue)
+            if node.value is not None
+        }
+        nodes = []
+        for node in queue:
+            chapter = node.value
+            chapter_data = None
+            if chapter is not None:
+                chapter_data = {
+                    key: value
+                    for key, value in vars(chapter).items()
+                    if key not in {"config", "soup", "content", "meta", "links"}
+                }
+                chapter_data["soup"] = str(chapter.soup) if chapter.soup is not None else None
+                chapter_data["content_is_html"] = hasattr(chapter.content, "find_all")
+                chapter_data["content"] = (
+                    str(chapter.content)
+                    if chapter_data["content_is_html"]
+                    else chapter.content
+                )
+                chapter_data["meta"] = vars(chapter.meta) if chapter.meta is not None else None
+                chapter_data["links"] = [
+                    {
+                        "link_text": link.link_text,
+                        "url": link.url,
+                        "redirect": link.redirect,
+                        "chapter_index": chapter_indexes.get(id(link.chapter)),
+                    }
+                    for link in chapter.links
+                ]
+
+            nodes.append({
+                "value": chapter_data,
+                "parent_index": node_indexes.get(id(node.parent)) if node.parent is not None else None,
+                "children_indexes": [
+                    node_indexes[id(child)] for child in node.children if id(child) in node_indexes
+                ],
+            })
+
+        with open(filepath, "w", encoding="utf-8") as file:
+            json.dump({"format_version": 1, "nodes": nodes}, file, ensure_ascii=False, indent=2)
+        return True
+
+    @staticmethod
+    def load_nodes(debug: bool | Any, story: Story) -> deque[Node]:
+        """Load a saved queue and restore its tree and chapter references."""
+        filepath = os.path.join(story.folderpath_story, "content.json")
+        if debug:
+            print(f"loading from {filepath}")
+
+        with open(filepath, "r", encoding="utf-8") as file:
+            saved_data = json.load(file)
+
+        saved_nodes = saved_data["nodes"]
+        nodes = []
+        for saved_node in saved_nodes:
+            chapter_data = saved_node["value"]
+            if chapter_data is None:
+                node = Node(None)
+            else:
+                chapter_values = dict(chapter_data)
+                soup_html = chapter_values.pop("soup")
+                content_html = chapter_values.pop("content")
+                content_is_html = chapter_values.pop("content_is_html")
+                meta_data = chapter_values.pop("meta")
+                links_data = chapter_values.pop("links")
+
+                chapter = Chapter(
+                    story.config,
+                    chapter_values.get("url"),
+                    chapter_values.get("chapter_id"),
+                    chapter_values.get("counter"),
+                )
+                vars(chapter).update(chapter_values)
+                chapter.soup = BeautifulSoup(soup_html, "html.parser") if soup_html is not None else None
+                chapter.content = (
+                    BeautifulSoup(content_html, "html.parser").find()
+                    if content_is_html and content_html
+                    else content_html
+                )
+                if meta_data is not None:
+                    chapter.meta = Meta(debug)
+                    vars(chapter.meta).update(meta_data)
+                chapter.links = []
+                for link_data in links_data:
+                    link = Links(link_data["link_text"], link_data["url"])
+                    link.redirect = link_data["redirect"]
+                    chapter.links.append(link)
+                node = Node(chapter)
+            nodes.append(node)
+
+        for index, saved_node in enumerate(saved_nodes):
+            parent_index = saved_node["parent_index"]
+            if parent_index is not None:
+                nodes[index].parent = nodes[parent_index]
+            nodes[index].children = [
+                nodes[child_index] for child_index in saved_node["children_indexes"]
+            ]
+
+        for index, saved_node in enumerate(saved_nodes):
+            chapter_data = saved_node["value"]
+            if chapter_data is None:
+                continue
+            for link, link_data in zip(nodes[index].value.links, chapter_data["links"]):
+                chapter_index = link_data["chapter_index"]
+                if chapter_index is not None:
+                    link.set_chapter(nodes[chapter_index].value)
+
+        return deque(nodes)
 
     def get_chapter_soup(self, debug, session, config, current_node):
         soup, response_url = self.get_soup(session, config, current_node.value.url)
