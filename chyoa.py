@@ -11,6 +11,7 @@ from collections import deque
 from story import Story
 from chapter import Chapter
 from chyoa_html import ChyoaHtml
+from chyoa_epub import ChyoaEpub
 from meta import Meta
 from node import Node
 from util import get_unique_filename, download_image, save, copy_css
@@ -412,21 +413,3 @@ class Chyoa:
             else:
                 img.decompose()
         return filename_image, soup
-
-    def _add_epub_chapter(self, book, parent_nav_item, epub_chapters, node):
-        """Recursively builds the EPUB structure starting from a root node"""
-        current_epub_item = epub_chapters.get(node.value.id)
-        if current_epub_item:
-            # Check if this node has children
-            if len(node.children) > 0:
-                # Add it as a section containing its children
-                children_nav = []
-                for child in node.children:
-                    child_nav = self._add_epub_chapter(book, current_epub_item, epub_chapters, child)
-                    if child_nav:
-                        children_nav.append(child_nav)
-                return (current_epub_item, children_nav)
-            else:
-                return current_epub_item
-        return None
-

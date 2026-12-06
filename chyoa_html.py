@@ -11,14 +11,14 @@ class ChyoaHtml:
     @staticmethod
     def create_html(config, story, node, first_page=False):
         htmltext = []
-        htmltext = ChyoaHtml.create_html_head(config, htmltext, story, node, first_page)
-        htmltext = ChyoaHtml.create_javascript(htmltext)
-        htmltext = ChyoaHtml.create_html_body(config, story, htmltext, node, first_page)
+        htmltext = ChyoaHtml._create_html_head(config, htmltext, story, node, first_page)
+        htmltext = ChyoaHtml._create_javascript(htmltext)
+        htmltext = ChyoaHtml._create_html_body(config, story, htmltext, node, first_page)
         htmltext.append("</body></html>")
         return htmltext
 
     @staticmethod
-    def create_html_head(config, htmltext, story, node, first_page=False):
+    def _create_html_head(config, htmltext, story, node, first_page=False):
         """create html body with title"""
         htmltext.append("<!DOCTYPE html>\n")
         htmltext.append(f'<html><head><meta charset="utf-8"><meta name="generator" content="{config.version}">\n')
@@ -36,18 +36,18 @@ class ChyoaHtml:
         return htmltext
 
     @staticmethod
-    def create_html_body(config, story, htmltext, node, first_page=False):
+    def _create_html_body(config, story, htmltext, node, first_page=False):
         """get html content of one chapter"""
         if first_page:
-            htmltext = ChyoaHtml.create_meta(htmltext, story, node, config)
+            htmltext = ChyoaHtml._create_meta(htmltext, story, node, config)
 
         htmltext.append('\n<aside><div class="description">')
         if not first_page:
             htmltext.append(f'<div class="storytitleshort"><b>| Story: {story.story_title}</b></div>\n')
-        htmltext = ChyoaHtml.create_description_chapter_body(htmltext, node)
+        htmltext = ChyoaHtml._create_description_chapter_body(htmltext, node)
         if first_page:
-            htmltext = ChyoaHtml.create_description_story_body(htmltext, node, config)
-            htmltext = ChyoaHtml.create_personal_tags_story_body(htmltext, story, node)
+            htmltext = ChyoaHtml._create_description_story_body(htmltext, node, config)
+            htmltext = ChyoaHtml._create_personal_tags_story_body(htmltext, story, node)
         htmltext.append('</div></aside>\n')
 
         htmltext.append(f'<p id={str(node.value.chapter_id)} class="storyheader2">')
@@ -101,41 +101,41 @@ class ChyoaHtml:
         if debug:
             print(f"Map-filename: {story.filename_map}")
             print(f"Map-foldername: {story.folderpath_story}")
-        htmltext = ChyoaHtml.create_map_head(htmltext, story)
+        htmltext = ChyoaHtml._create_map_head(htmltext, story)
         if story.story_title:
             htmltext.append(f'<h1 class="storytitle">Story: {story.story_title}</h1>')
-        htmltext = ChyoaHtml.create_map_body(debug, htmltext, story, node, config)
+        htmltext = ChyoaHtml._create_map_body(debug, htmltext, story, node, config)
         htmltext.append("</body></html>")
         save(story.folderpath_story, story.filename_map, node, htmltext, config.override_html_sites)
 
     @staticmethod
-    def create_map_body(debug, htmltext, story, node, config):
+    def _create_map_body(debug, htmltext, story, node, config):
         htmltext.append('\n<div class="description">')
-        htmltext = ChyoaHtml.create_description_chapter_body(htmltext, node)
-        htmltext = ChyoaHtml.create_description_story_body(htmltext, node, config)
-        htmltext = ChyoaHtml.create_personal_tags_story_body(htmltext, story, node)
+        htmltext = ChyoaHtml._create_description_chapter_body(htmltext, node)
+        htmltext = ChyoaHtml._create_description_story_body(htmltext, node, config)
+        htmltext = ChyoaHtml._create_personal_tags_story_body(htmltext, story, node)
         htmltext.append('</div>\n')
 
         htmltext.append('<hr>')
         htmltext.append('<div class="toggleButton"><button id="toggleAll">Expand all</button></div>')
         style = "margin-left: 30px;"
         htmltext.append(f'<div class="map" style="{style}">')
-        htmltext = ChyoaHtml.create_map_links(debug, node, htmltext, True)
+        htmltext = ChyoaHtml._create_map_links(debug, node, htmltext, True)
         htmltext.append('</div>')
         return htmltext
 
     @staticmethod
-    def create_map_head(htmltext, story):
+    def _create_map_head(htmltext, story):
         htmltext.append("<!DOCTYPE html>")
         htmltext.append("<html><head><meta charset='utf-8'>")
         htmltext.append(f"<title>{story.story_title}</title>")
         htmltext.append('<link rel="stylesheet" href="style.css">')
-        htmltext = ChyoaHtml.create_javascript(htmltext)
+        htmltext = ChyoaHtml._create_javascript(htmltext)
         htmltext.append('</head><body>')
         return htmltext
 
     @staticmethod
-    def create_map_links(debug, node, htmltext, follow, level=0):
+    def _create_map_links(debug, node, htmltext, follow, level=0):
         """create links"""
         linktext = node.value.header1
 
@@ -160,19 +160,19 @@ class ChyoaHtml:
         htmltext.append('<div class="node">')
         if follow:
             childrenlen = len(node.children)
-            htmltext = ChyoaHtml.create_button(htmltext, node.value.filename, node.value.chapter_id, node.value.title + " - " + linktext, additional_text, (childrenlen>0))
+            htmltext = ChyoaHtml._create_button(htmltext, node.value.filename, node.value.chapter_id, node.value.title + " - " + linktext, additional_text, (childrenlen > 0))
             if childrenlen > 0:
                 htmltext.append(f'<div class="children" style="{style}">')
             for child in node.children:
                 follow = not child.value.redirect
-                htmltext = ChyoaHtml.create_map_links(debug, child, htmltext, follow, level + 1)
+                htmltext = ChyoaHtml._create_map_links(debug, child, htmltext, follow, level + 1)
             if childrenlen > 0:
                 htmltext.append('</div>')
         htmltext.append('</div>')
         return htmltext
 
     @staticmethod
-    def create_button(htmltext, url, story_id, linktext, additional_text, show_button):
+    def _create_button(htmltext, url, story_id, linktext, additional_text, show_button):
         """create toogle button"""
         htmltext.append('<div class="item">')
         if show_button:
@@ -188,7 +188,7 @@ class ChyoaHtml:
         return htmltext
 
     @staticmethod
-    def create_personal_tags_story_body(htmltext, story, node):
+    def _create_personal_tags_story_body(htmltext, story, node):
         if story.personal_tags:
             htmltext.append('<div class="personal-tags">')
             for key, value in story.personal_tags.items():
@@ -199,7 +199,7 @@ class ChyoaHtml:
         return htmltext
 
     @staticmethod
-    def create_meta(htmltext, story, node, config):
+    def _create_meta(htmltext, story, node, config):
         """create meta-tags of one chapter"""
         htmltext.append(f'\n<meta name="story" content="{story.story_title}">\n')
         htmltext.append(f'<meta name="title" content="{node.value.title}">\n')
@@ -229,7 +229,7 @@ class ChyoaHtml:
         return htmltext
 
     @staticmethod
-    def create_javascript(htmltext):
+    def _create_javascript(htmltext):
         """create the javascript"""
         htmltext.append('\n<script>')
         htmltext.append('document.addEventListener("DOMContentLoaded", function () {')
@@ -268,7 +268,7 @@ class ChyoaHtml:
         return htmltext
 
     @staticmethod
-    def create_description_story_body(htmltext, node, config):
+    def _create_description_story_body(htmltext, node, config):
         if node.value.meta.description:
             htmltext.append(f'<div>| <b>Description</b>: {node.value.meta.description}</div>')
         properties = "<div>"
@@ -291,7 +291,7 @@ class ChyoaHtml:
         return htmltext
 
     @staticmethod
-    def create_description_chapter_body(htmltext, node):
+    def _create_description_chapter_body(htmltext, node):
         if node.value.meta.author:
             htmltext.append(f'| <b>Author</b>: {node.value.meta.author} ')
         if node.value.meta.published_time_short:
