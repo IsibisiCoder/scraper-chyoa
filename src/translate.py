@@ -112,7 +112,7 @@ def translate_text(config, content: str, target_language: str = "de") -> str:
     #    return content
 
 
-def handle_html_file(file_path: str) -> None:
+def handle_html_file(file_path: str, config: Dict[str, Any] | Any = None) -> None:
     """Handle an individual HTML file.
 
     This function translates the contents of storyheader1, storyheader2 and chapter-content.
@@ -137,7 +137,10 @@ def handle_html_file(file_path: str) -> None:
         if not original_text:
             continue
 
-        translated_text = translate_text(original_text)
+        if config is None:
+            translated_text = original_text
+        else:
+            translated_text = translate_text(config, original_text)
         if translated_text == original_text:
             print(f"translate: no translation change for class {class_name} in {file_path}")
         else:
@@ -206,4 +209,4 @@ def translate_paths(config: Dict[str, Any]) -> None:
             for filename in files:
                 if filename.lower().endswith(".html"):
                     html_file = os.path.join(root, filename)
-                    handle_html_file(html_file)
+                    handle_html_file(html_file, config)

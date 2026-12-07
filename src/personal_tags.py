@@ -13,7 +13,17 @@ class PersonalTags:
     def read_personal_tags(self, foldername):
         """read json file with personal tags"""
 
-        personal_tags_file = f"{self.config.foldername_personal_tags}/{foldername}_{self.config.suffix_personal_tags}.json"
+        foldername_personal_tags = getattr(
+            self.config,
+            "foldername_personal_tags",
+            getattr(self.config, "foldername_personal_settings", ""),
+        )
+        suffix_personal_tags = getattr(
+            self.config,
+            "suffix_personal_tags",
+            getattr(self.config, "suffix_personal_settings", ""),
+        )
+        personal_tags_file = f"{foldername_personal_tags}/{foldername}_{suffix_personal_tags}.json"
         if self.debug:
             print(f"personal tags file: '{personal_tags_file}'")
         if not personal_tags_file:
