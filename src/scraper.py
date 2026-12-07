@@ -6,10 +6,11 @@ import os
 import json
 import requests
 import login
+from pathlib import Path
 from config import Config
 from chyoa import Chyoa
 
-#call: python scraper.py scraper_config.json <url>
+# Call: python src/scraper.py scraper_config.json <url>
 def main():
     """main"""
     version = "scraper-chyoa V1.4.1"
@@ -19,7 +20,7 @@ def main():
     if debug:
         print(f"args: {len(sys.argv)}")
     if len(sys.argv) < 2:
-        print("call: python scraper.py <config_file> optional: <url>")
+        print("call: python src/scraper.py <config_file> optional: <url>")
         sys.exit(1)
 
     config_json_file = sys.argv[1]
@@ -83,11 +84,14 @@ def load_config_file(config_json_file) -> dict:
         sys.exit(1)
 
 def read_config(config_file: dict, version) -> Config:
+    if isinstance(config_file, str):
+        config_file = json.loads(config_file)
     login_data = config_file.get("login")
     question_class = config_file.get("question_class", "question-content")
     content_class = config_file.get("chapter_class", "chapter-content")
     chapter_htmltag = config_file.get("htmltag", "div")
-    folderpath_stories = config_file.get("folder", "story")
+    project_root = Path(__file__).resolve().parents[1]
+    folderpath_stories = config_file.get("folder", str(project_root / "story"))
     recursion_limit = config_file.get("recursionlimit", 1500)
     whole_story_one_page = config_file.get("whole_story_one_page", True)
     override_html_sites = config_file.get("htmlSiteOverride", False)

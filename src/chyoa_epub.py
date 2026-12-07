@@ -51,7 +51,8 @@ class ChyoaEpub:
                     continue
                 stack.append((child, level + 1, index + 1))
 
-        style_css_path = "style-epub.css"
+        project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        style_css_path = os.path.join(project_root, "style-epub.css")
         if os.path.exists(style_css_path):
             with open(style_css_path, "r", encoding="utf-8") as css_file:
                 css_content = css_file.read()

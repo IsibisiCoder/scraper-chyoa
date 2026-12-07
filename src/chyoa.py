@@ -117,7 +117,8 @@ class Chyoa:
 
                 root_node.check_all_chapters(debug, queue)
 
-                copy_css(debug, story.folderpath_story, "style.css")
+                project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+                copy_css(debug, story.folderpath_story, os.path.join(project_root, "style.css"))
                 print("[saving]")
 
                 self.save_stories(debug, config, story, queue)

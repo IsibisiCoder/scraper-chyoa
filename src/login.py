@@ -54,17 +54,16 @@ def login(debug, session, config):
     )
     login_response.raise_for_status()
 
-    if debug:
-        # test the success login in the settings
-        settings_url = urljoin(login_page.url, "/settings")
-        settings_response = session.get(settings_url)
-        settings_response.raise_for_status()
-        login_path = urlsplit(login_url).path.rstrip("/")
-        settings_path = urlsplit(settings_response.url).path.rstrip("/")
-        if settings_path == login_path:
-            raise RuntimeError("Login failed: CHYOA redirected the session back to the login page.")
-        if username.casefold() not in settings_response.text.casefold():
-            raise RuntimeError("Login could not be verified: the configured username is missing from settings.")
+    # Test the successful login against the settings page.
+    settings_url = urljoin(login_page.url, "/settings")
+    settings_response = session.get(settings_url)
+    settings_response.raise_for_status()
+    login_path = urlsplit(login_url).path.rstrip("/")
+    settings_path = urlsplit(settings_response.url).path.rstrip("/")
+    if settings_path == login_path:
+        raise RuntimeError("Login failed: CHYOA redirected the session back to the login page.")
+    if username.casefold() not in settings_response.text.casefold():
+        raise RuntimeError("Login could not be verified: the configured username is missing from settings.")
 
     print("Login successful.")
 

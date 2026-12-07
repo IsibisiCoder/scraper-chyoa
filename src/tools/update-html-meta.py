@@ -235,7 +235,7 @@ def _related_html_files(html_path):
 
 
 def main():
-    default_config_path = Path(__file__).resolve().parents[1] / "scraper_config.json"
+    default_config_path = Path(__file__).resolve().parents[2] / "scraper_config.json"
     parser = argparse.ArgumentParser(
         description="Update personal metadata in a chapter HTML file and in the *map- and *total HTML files."
     )

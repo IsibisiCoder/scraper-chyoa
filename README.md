@@ -1,6 +1,6 @@
 ﻿# scraper-chyoa
-Python script for saving chyoa stories in an interactive HTML webpage or for saving chapters in individual HTML webpages  
-This Python script allows you to download interactive stories from the Story website [chyoa](https://chyoa.com/).  
+Python script for saving chyoa stories in an interactive HTML webpage or for saving chapters in individual HTML webpages
+This Python script allows you to download interactive stories from the Story website [chyoa](https://chyoa.com/).
 
 ## features
 
@@ -21,13 +21,13 @@ This Python script allows you to download interactive stories from the Story web
 
 ## personal tags
 
-It is possible to define your own tags, such as keywords, notes, ratings, etc. These tags are then included in the HTML file when it is generated.  
-Personal tags are recorded in a separate JSON file. Within the "personal_tags" node, any number of so-called key/value pairs can be defined.  
-The JSON file must have the same name as the main story’s folder, but without the date.  
-So, if the story folder is called `My_Story_(1234)_(2026-01-10)`, the JSON file must be called `My_Story_(1234)_mytags.json`. The suffix `_mytags` can be changed via the configuration.  
-These personal_settings files are located in a separate folder, which is set to `personal_settings` by default. This folder name can also be changed via the configuration.  
+It is possible to define your own tags, such as keywords, notes, ratings, etc. These tags are then included in the HTML file when it is generated.
+Personal tags are recorded in a separate JSON file. Within the "personal_tags" node, any number of so-called key/value pairs can be defined.
+The JSON file must have the same name as the main story’s folder, but without the date.
+So, if the story folder is called `My_Story_(1234)_(2026-01-10)`, the JSON file must be called `My_Story_(1234)_mytags.json`. The suffix `_mytags` can be changed via the configuration.
+These personal_settings files are located in a separate folder, which is set to `personal_settings` by default. This folder name can also be changed via the configuration.
 
-Example of a `personal_settings` JSON file: 
+Example of a `personal_settings` JSON file:
 ```json
 {
   "personal_tags": {
@@ -41,16 +41,16 @@ Example of a `personal_settings` JSON file:
 }
  ```
 
-This example can also be found in the sample file `personal_settings_story_(4711)_mytags_sample.json`.  
+This example can also be found in the sample file `personal_settings_story_(4711)_mytags_sample.json`.
 
-- If no values are specified, the entry is ignored (see Remarks).  
+- If no values are specified, the entry is ignored (see Remarks).
 - Simple formatting, such as <b></b> <i></i> or <u></u>, can also be included in the values. <br> can be used for line breaks. Please note that this must be valid HTML. As the values are written into the HTML as meta tags, it is generally not advisable to include arbitrary HTML here.
-- The tags <b></b>, <i></i>, <u></u> and <br> are removed by spaces before being written into the HTML’s meta structure; however, other HTML tags are not.  
+- The tags <b></b>, <i></i>, <u></u> and <br> are removed by spaces before being written into the HTML’s meta structure; however, other HTML tags are not.
 
 The corresponding 'personal_settings' file can also be created automatically.
-If the 'create_always_personal_settings_file' configuration is set to True, the file is created.  
+If the 'create_always_personal_settings_file' configuration is set to True, the file is created.
 The file specified in the 'default_file' configuration serves as the template.
-Only the filename is specified here, without '_mytags.json'.  
+Only the filename is specified here, without '_mytags.json'.
 For example, 'default' for 'default_mytags.json' (which is included).
 
 ### Update personal tags
@@ -60,7 +60,7 @@ To do this, edit the values in the file mentioned above in `personal_settings`.
 To update these values in the HTML files as well, you can use another Python script:
 
 ```shell
-python tools/update-html-meta.py  “PATH/STORY_FOLDER/0001-STORY_NAME.html” -c scraper_config.json
+python src/tools/update-html-meta.py  “PATH/STORY_FOLDER/0001-STORY_NAME.html” -c scraper_config.json
 ```
 You pass the path and the name of the story’s first chapter, i.e., `0001_NAME.html`.
 The folder name may include the StoryId, depending on what you’ve configured under `storyname_with_id` in the config file.
@@ -73,10 +73,10 @@ The following three HTML files are now updated:
 
 ## Personal Images to Replace
 
-It’s always frustrating when images can no longer be loaded from the Internet. It’s even more frustrating when those images are still available from a previous download, but you want to reload the story - for example, because a new chapter has been added.  
-Now you can replace the broken images with locally stored images.  
+It’s always frustrating when images can no longer be loaded from the Internet. It’s even more frustrating when those images are still available from a previous download, but you want to reload the story - for example, because a new chapter has been added.
+Now you can replace the broken images with locally stored images.
 
-Configuration is also done in the `personal_settings` files mentioned above, now in the new “images” section:  
+Configuration is also done in the `personal_settings` files mentioned above, now in the new “images” section:
 ```json
 {
   "images": [
@@ -94,16 +94,16 @@ Configuration is also done in the `personal_settings` files mentioned above, now
     }
   ]
 }
- ```  
+ ```
 
-If you only want to prevent the download and not replace it with a new local image, 
-you simply need to set 'replacement_url' to an empty string.  
-However, it is also possible to load a small, empty image in its place.  
+If you only want to prevent the download and not replace it with a new local image,
+you simply need to set 'replacement_url' to an empty string.
+However, it is also possible to load a small, empty image in its place.
 This has the advantage that you can replace the small, empty image with another image at any time,
-e.g., if the original image is still available or becomes available again later.  
+e.g., if the original image is still available or becomes available again later.
 
 This is possible if you set "connect_invalid_image_empty_image" to true in the configuration.
-In that case, the default image (1x1 pixel) (configuration "empty_image") will be displayed in that location.  
+In that case, the default image (1x1 pixel) (configuration "empty_image") will be displayed in that location.
 
 ## Caching Images
 
@@ -123,28 +123,28 @@ The following values must be set in the configuration:
 
 ## images_ignore_domain_url
 
-It's always frustrating when images can no longer be loaded from the Internet. But these loading attempts also take a lot of time each time. If there are many images, this can significantly delay the story's loading time.  
-That's why you can add these unreachable domains to a list in the configuration:  
+It's always frustrating when images can no longer be loaded from the Internet. But these loading attempts also take a lot of time each time. If there are many images, this can significantly delay the story's loading time.
+That's why you can add these unreachable domains to a list in the configuration:
 ```json
   "images_ignore_domain_url": [
     "https://www.DOMAIN.org",
     "https://www.DOMAIN2.org"
   ],
-```  
+```
 
-Important: It is not the domain address that is checked, but the beginning of the URL. This means that the URL of the image that is no longer accessible must begin exactly with the configured entry.  
-Sample 1:  
+Important: It is not the domain address that is checked, but the beginning of the URL. This means that the URL of the image that is no longer accessible must begin exactly with the configured entry.
+Sample 1:
 Url: https://www.my.org/image1.jpg
 Config: https://www.my.org
 
-Image is ignored.  
+Image is ignored.
 
-Sample 2:  
+Sample 2:
 Url: https://www.my.org/image1.jpg
 Config: http://www.my.org
 
-The image is not ignored; the system attempts to load it.  
-Reason: The domain was defined as http://, but the URL begins with https://  
+The image is not ignored; the system attempts to load it.
+Reason: The domain was defined as http://, but the URL begins with https://
 
 ## install
 
@@ -159,17 +159,17 @@ Windows:
 pip install -r requirements.txt
 ```
 
-or you use a virtual environment:  
-MacOS and Linux:  
+or you use a virtual environment:
+MacOS and Linux:
 ```script
     python3 -m venv .venv
     source .venv/bin/activate
     python3 -m pip install -r requirements.txt
-    
+
     or pip3 install -r requirements.txt
 ```
 
-Windows:  
+Windows:
 ```
     python3 -m venv venv
     source venv/Scripts/activate
@@ -179,8 +179,8 @@ Windows:
 
 ## configuration
 
-The Python script is configured in a separate JSON file. The file name can be anything and is specified as a parameter when the script is called.  
-A sample JSON file is included and looks like this:  
+The Python script is configured in a separate JSON file. The file name can be anything and is specified as a parameter when the script is called.
+A sample JSON file is included and looks like this:
 ```json
 {
   "question_class": "question-content",
@@ -250,13 +250,13 @@ A sample JSON file is included and looks like this:
 
 ```
 
-The following values must be adjusted:  
+The following values must be adjusted:
 Value|Example|Meaning
 --|--|--
 folder|c:/story|This is the main folder where all stories are stored. For each story, another folder with the name of the story is created in this folder.
 foldername_image|image|All images are stored in this subfolder. There is a subfolder `image` for each story. It is possible to change the name, but this has not been tested.
 connect_invalid_image_empty_image|false oder true|If an image cannot be loaded or if it was specified as "" in the replacement section, an empty image (specified under empty_image) is used instead when True is set
-connect_always_images|true/false|If true, the images will no longer be loaded from the Internet, but from the ‘foldername_images_shadow_copy’ folder 
+connect_always_images|true/false|If true, the images will no longer be loaded from the Internet, but from the ‘foldername_images_shadow_copy’ folder
 foldername_images_shadow_copy|personal_settings/images|Name of the folder where all images are saved
 foldername_personal_tags|personal_tags|Name of the folder containing the JSON files for your personal descriptions
 create_always_personal_settings_file|false oder true|Should the file for `personal_settings` be created automatically? If yes, an existing template file must be specified in 'default_file'
@@ -280,19 +280,19 @@ urls|...|List of URLs of the stories to be saved.
 
 ## usage
 
-You can run this utility from the command line:  
+You can run this utility from the command line:
 ```
-python scraper.py <JSON-File>scraper_config.json
+python src/scraper.py <JSON-File>scraper_config.json
 ```
 
-e.g.  
+e.g.
 ```
-python scraper.py scraper_config_sample.json
+python src/scraper.py scraper_config_sample.json
 ```
 
 ## FAQ
 
-Q: I'm getting the following error message: `RecursionError: maximum recursion depth exceeded`  
+Q: I'm getting the following error message: `RecursionError: maximum recursion depth exceeded`
 A: The stories are structured recursively and are also read in recursively.
 Each recursive read operation consumes a lot of memory, and there is a risk of a “memory overflow.”
 Python offers built-in protection for this, but you can
@@ -300,7 +300,7 @@ override the recursion depth at your own risk. In the default settings, the valu
 overridden with a higher value: ```“recursionlimit”: 1500```. For some very large stories
 (e.g., over 6,000 chapters), however, this value is still too low. You can then increase the value at your own risk.
 
-Q: When I try to retrieve the data, I get the following error message: `('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))`  
+Q: When I try to retrieve the data, I get the following error message: `('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))`
 A: Websites like chyoa prevent automated scripts and bots from accessing them.
 If a web server detects that it is not a human using a browser but an automated script,
 the connection is terminated with the message mentioned above.
@@ -309,34 +309,34 @@ For this reason, various settings are used to simulate human-like clicking behav
 This also includes the settings `waiting_time_between_downloads_of` and `waiting_time_between_downloads_until`.
 These settings introduce a random delay between page requests.
 The default values of 2 and 5 have proven effective for many pages; however, with long articles,
-the process still sometimes aborts, in which case these values must be increased, e.g., to 3 and 7.  
+the process still sometimes aborts, in which case these values must be increased, e.g., to 3 and 7.
 
-Q: I'm getting the following error message: `HTTP-Error story link: https://chyoa.com/chapter/xyz.12345678: 404 Client Error: Not Found for url`  
+Q: I'm getting the following error message: `HTTP-Error story link: https://chyoa.com/chapter/xyz.12345678: 404 Client Error: Not Found for url`
 A: A link on a story page leads to a page that cannot be loaded, or
 that does not exist. Often, this is a link to an existing page that chyoa has created using a
 so-called redirect, and which does not work—even in the browser itself.
-This is therefore not a script error, but rather a faulty link within the story.  
+This is therefore not a script error, but rather a faulty link within the story.
 
 Q: When I try to load the page, I get an error message that ends with something like
 ```script
 story_id = story_id + 1
 TypeError: unsupported operand type(s) for +: 'NoneType’ and ‘int’
-```  
+```
 
-A: There could be many reasons for this error. An error may have occurred in the history related to so-called links. However, it’s also possible that too many images were downloaded previously, or that the download was interrupted due to an error.  
+A: There could be many reasons for this error. An error may have occurred in the history related to so-called links. However, it’s also possible that too many images were downloaded previously, or that the download was interrupted due to an error.
 For me, for example, the error occurred when the loading process was interrupted for at least four images due to an error (e.g., “not found”). After excluding those images via `personal_settings`, the story loaded successfully.
 
 
 ## Note
 
-Some stories under "What's Next" link to existing chapters in a different sequence (recursion). To prevent this from becoming an infinite loop, the link is broken at this point. The console output displays the following message:  
+Some stories under "What's Next" link to existing chapters in a different sequence (recursion). To prevent this from becoming an infinite loop, the link is broken at this point. The console output displays the following message:
 
 ```
 Url: https://chyoa.com/chapter/... exists and links from url do not follow!.
 ```
 
 When saving, the program also attempts to save this file multiple times, which is obviously unnecessary.
-However, an error message is displayed, which can be ignored in this case: 
+However, an error message is displayed, which can be ignored in this case:
 
 ```
 File cannot be saved because the filename already exists!
@@ -344,7 +344,7 @@ File cannot be saved because the filename already exists!
 
 ## development
 
-To test the functionality or to obtain detailed output during development, the environment variable `DEBUG` must be set.   
+To test the functionality or to obtain detailed output during development, the environment variable `DEBUG` must be set.
 
 ```bash
 export DEBUG=True
@@ -357,8 +357,8 @@ Available under the terms of the MIT license. See `LICENSE`.
 
 # German description: Scraper CHYOA
 
-Python script zum Speichern von chyoa-stories in einer interaktive HTML-Webseite oder zum Speichern der Kapitel in jeweils einer eigenen HTML-Webseite.  
-Dieses Python-Script bietet die Möglich, interaktive Stories von der Story-Webseite [chyoa](https://chyoa.com/) herunterzuladen.  
+Python script zum Speichern von chyoa-stories in einer interaktive HTML-Webseite oder zum Speichern der Kapitel in jeweils einer eigenen HTML-Webseite.
+Dieses Python-Script bietet die Möglich, interaktive Stories von der Story-Webseite [chyoa](https://chyoa.com/) herunterzuladen.
 
 ## Funktionen
 
@@ -379,7 +379,7 @@ Dieses Python-Script bietet die Möglich, interaktive Stories von der Story-Webs
 
 ## Installation
 
-Installation der Abhängigkeiten:  
+Installation der Abhängigkeiten:
 MacOS und Linux
 ```script
 pip3 install -r requirements.txt
@@ -389,17 +389,17 @@ Windows:
 pip install -r requirements.txt
 ```
 
-or you use a virtual environment:  
-MacOS und Linux:  
+or you use a virtual environment:
+MacOS und Linux:
 ```script
     python3 -m venv .venv
     source .venv/bin/activate
     python3 -m pip install -r requirements.txt
-    
+
     or pip3 install -r requirements.txt
 ```
 
-Windows:  
+Windows:
 ```
     python3 -m venv venv
     source venv/Scripts/activate
@@ -409,14 +409,14 @@ Windows:
 
 ## persönliche Tags
 
-Es ist möglich, eigene Tags, wie Stichwörter, Anmerkungen, Bewertungen usw. zu definieren. Diese Tags werden dann bei der Erzeugung der Html-Datei mit in die Datei geschrieben.  
-Die persönlichen Tags werden in einer eigenen JSON-Datei erfasst. Dabei können innerhalb des Knotens "personal_tags" beliebig viele so genannte key/value-Paare definiert werden.  
-Die JSON-Datei muss so heißen, wie der Ordner der Hauptstory, aber ohne Datumsangabe.  
-Wenn der Ordner der Geschichte also `Meine_Story_(1234)_(2026-01-10)` heißt, muss die JSON-Datei `Meine_Story_mytags.json` heißen. Der Suffix `_mytags` kann über die Konfiguration verändert werden.  
-Diese personal_settings-Dateien liegen in einem seperaten Ordner, die per default auf `personal_settings` eingestellt ist. Dieser Ordnername kann ebenfalls über die Konfiguration verändert werden.  
+Es ist möglich, eigene Tags, wie Stichwörter, Anmerkungen, Bewertungen usw. zu definieren. Diese Tags werden dann bei der Erzeugung der Html-Datei mit in die Datei geschrieben.
+Die persönlichen Tags werden in einer eigenen JSON-Datei erfasst. Dabei können innerhalb des Knotens "personal_tags" beliebig viele so genannte key/value-Paare definiert werden.
+Die JSON-Datei muss so heißen, wie der Ordner der Hauptstory, aber ohne Datumsangabe.
+Wenn der Ordner der Geschichte also `Meine_Story_(1234)_(2026-01-10)` heißt, muss die JSON-Datei `Meine_Story_mytags.json` heißen. Der Suffix `_mytags` kann über die Konfiguration verändert werden.
+Diese personal_settings-Dateien liegen in einem seperaten Ordner, die per default auf `personal_settings` eingestellt ist. Dieser Ordnername kann ebenfalls über die Konfiguration verändert werden.
 
 ```
-Beispiel für eine personal_settings-JSON-Datei: 
+Beispiel für eine personal_settings-JSON-Datei:
 ```json
 {
   "personal_tags": {
@@ -428,32 +428,32 @@ Beispiel für eine personal_settings-JSON-Datei:
     "Keywords": "my owbn keywords"
   }
 }
- ```  
+ ```
 
-Das Beispiel findet man auch in der Beispiel-Datei `personal_settings_story_(4711)_mytags_sample.json`.  
+Das Beispiel findet man auch in der Beispiel-Datei `personal_settings_story_(4711)_mytags_sample.json`.
 
-- Werden keine Values angegeben, wird der Eintrag ignoriert (siehe Remarks).  
+- Werden keine Values angegeben, wird der Eintrag ignoriert (siehe Remarks).
 - In den Values kann auch eine einfache Formatierung, wie <b></b> <i></i> oder <u></u> geschrieben werden. Für Zeilenumbrüche ist <br> möglich. Hierbei ist zu beachten, dass es sich um ein gültiges Html handeln muss. Da die Values als Meta-Tags in das Html geschrieben werden, ist es eher davon abzuraten, beliebiges Html hier zu schrieben.
 - Die Formatierungen <b></b>, <i></i>, <u></u> oder <br> werden vor dem Schreiben in die Meta-Struktur des Html durch Leerzeichen entfernt, andere Html-Tags jedoch nicht.
 
 Die entsprechende 'personal_settings-Datei' kann auch automatisch angelegt werden.
-Wird die Konfiguration 'create_always_personal_settings_file' auf True gesetzt, wird die Datei erzeugt.  
+Wird die Konfiguration 'create_always_personal_settings_file' auf True gesetzt, wird die Datei erzeugt.
 Als Vorlage dient hierbei die in der Konfiguration 'default_file' hinterlegte Datei.
-Hierbei wird nur der Dateiname ohne '_mytags.json' angegegen.  
+Hierbei wird nur der Dateiname ohne '_mytags.json' angegegen.
 Beispielsweise 'default' für 'default_mytags.json' (die mitgeliefert wird).
 
 ### Update der persönliche Tags
 
-Wenn man die Geschichte ganz oder Teilweise gelesen hat, möchte man die Metadaten auch gerne nachträglich ändern.  
+Wenn man die Geschichte ganz oder Teilweise gelesen hat, möchte man die Metadaten auch gerne nachträglich ändern.
 Dazu editiert man die Werte der oben erwähnte Datei in der personal_settings.
-Um nun diese Werte auch in den Html-Dateien zu aktualisieren, kann ein weiteres python-Script benutzen:  
+Um nun diese Werte auch in den Html-Dateien zu aktualisieren, kann ein weiteres python-Script benutzen:
 
 ```shell
-python tools/update-html-meta.py  "PATH/STORY_FOLDER/0001-STORY_NAME.html" -c scraper_config.json
+python src/tools/update-html-meta.py  "PATH/STORY_FOLDER/0001-STORY_NAME.html" -c scraper_config.json
 ```
-Übergeben wird der Pfad und der Name des ersten Kapitels der Geschichte, also `0001_NAME.html`.  
-Der Ordnername kann die StoryId beinhalten, je nachdem was man in der config unter `storyname_with_id` konfiguriert hat.  
-Mit dem Parameter -c kann man die persönliche config-Datei angeben. Wird hier kein Parameter angegeben, wird als Dateiname `scraper_config.json` verwendet.  
+Übergeben wird der Pfad und der Name des ersten Kapitels der Geschichte, also `0001_NAME.html`.
+Der Ordnername kann die StoryId beinhalten, je nachdem was man in der config unter `storyname_with_id` konfiguriert hat.
+Mit dem Parameter -c kann man die persönliche config-Datei angeben. Wird hier kein Parameter angegeben, wird als Dateiname `scraper_config.json` verwendet.
 
 Aktualisiert werden nun die drei Html-Dateien:
 * 0001-STORYNAME.html
@@ -462,10 +462,10 @@ Aktualisiert werden nun die drei Html-Dateien:
 
 ## persönliche auszutauschende Bilder
 
-Sind Bilder nicht mehr aus dem Internet geladen werden können, ist das immer ärgerlich. Wenn diese Bilder aus einem früheren Download noch vorhanden sind, man aber die Story neu laden möchte, weil z.B. ein neues Kapitel dazugekommen ist, ist das noch ärgerlicher.  
-Nun kann die fehlerhaften Bilder durch lokal vorhandene Bilder ersetzen.  
+Sind Bilder nicht mehr aus dem Internet geladen werden können, ist das immer ärgerlich. Wenn diese Bilder aus einem früheren Download noch vorhanden sind, man aber die Story neu laden möchte, weil z.B. ein neues Kapitel dazugekommen ist, ist das noch ärgerlicher.
+Nun kann die fehlerhaften Bilder durch lokal vorhandene Bilder ersetzen.
 
-Die Konfiguration erfolgt auch in den schon oben erwähnten personal_tags-Dateien, nun im neuen Abschnitt "images":  
+Die Konfiguration erfolgt auch in den schon oben erwähnten personal_tags-Dateien, nun im neuen Abschnitt "images":
 ```json
 {
   "images": [
@@ -485,23 +485,23 @@ Die Konfiguration erfolgt auch in den schon oben erwähnten personal_tags-Dateie
 }
  ```
 
- Wenn der Download nur verhindert werden und nicht durch ein neues lokales Bild eingesetzt werden soll, 
- so muss man in 'replacement_url' nur eine leere Zeichenkette definieren.  
-Es ist aber auch möglich, an der Stelle ein leeres kleines Images zu laden.  
+ Wenn der Download nur verhindert werden und nicht durch ein neues lokales Bild eingesetzt werden soll,
+ so muss man in 'replacement_url' nur eine leere Zeichenkette definieren.
+Es ist aber auch möglich, an der Stelle ein leeres kleines Images zu laden.
 Das hat den Vorteil, dass man das kleine, leere Bild jederzeit durch ein anderes Bild ersetzen kann,
-z.B. wenn das Originalbild noch vorhanden ist oder später wieder zur Verfügung steht.  
+z.B. wenn das Originalbild noch vorhanden ist oder später wieder zur Verfügung steht.
 
 Dieses ist möglich, wenn man in der Konfiguration 'connect_invalid_image_empty_image' true angibt.
-Dann wird das default-Bild (1x1 Pixel) (Konfiguration 'empty_image') an der Stelle dargestellt.  
+Dann wird das default-Bild (1x1 Pixel) (Konfiguration 'empty_image') an der Stelle dargestellt.
 
 ## Bilder zwischenspeichern
 
-Wie oben in `persönliche auszutauschende Bilder` beschrieben, können Bilder aus dem Internet ggf. nicht mehr geladen werden.  
-Es wäre nun sehr praktisch, wenn man die Bilder aus einem früheren Download noch hätte, und die an einem zentralen Speicherort abgelegt werden würden.  
-Genau das kann man nun konfigurieren.  
-Beim ersten Downlaod werden die Bilder nun zusätzlich automatisch in einem zentralen Ordner gespeichert und in der `personal_settings`-Datei eingetragen.  
-Lädt man nun die Geschichte nach einem Update erneut, werden die Bilder nicht mehr aus dem Internet geladen, sondern aus dem zentralen Ordner. Das spart enorm viel Zeit, da die Ladezeit der Bilder aus dem Internet immer sehr lange dauert bzw. die Bilder gar nicht vorhanden sind.  
-Hier müssen die Werte in folgenden Konfigurationen gesetzt sein:  
+Wie oben in `persönliche auszutauschende Bilder` beschrieben, können Bilder aus dem Internet ggf. nicht mehr geladen werden.
+Es wäre nun sehr praktisch, wenn man die Bilder aus einem früheren Download noch hätte, und die an einem zentralen Speicherort abgelegt werden würden.
+Genau das kann man nun konfigurieren.
+Beim ersten Downlaod werden die Bilder nun zusätzlich automatisch in einem zentralen Ordner gespeichert und in der `personal_settings`-Datei eingetragen.
+Lädt man nun die Geschichte nach einem Update erneut, werden die Bilder nicht mehr aus dem Internet geladen, sondern aus dem zentralen Ordner. Das spart enorm viel Zeit, da die Ladezeit der Bilder aus dem Internet immer sehr lange dauert bzw. die Bilder gar nicht vorhanden sind.
+Hier müssen die Werte in folgenden Konfigurationen gesetzt sein:
 
 ```json
 "connect_always_images" = true
@@ -513,33 +513,33 @@ Hier müssen die Werte in folgenden Konfigurationen gesetzt sein:
 
 ## images_ignore_domain_url
 
-Sind Bilder nicht mehr aus dem Internet geladen werden können, ist das immer ärgerlich. Aber diese Ladeversuche kosten auch jedesmal viel Zeit. Bei vielen Bildern kann sich so die Ladezeit der Geschichte enorm verzögern.  
-Deshalb kann diese nicht mehr erreichbaren Domains in eine Liste in der Konfiguration aufnehmen:  
+Sind Bilder nicht mehr aus dem Internet geladen werden können, ist das immer ärgerlich. Aber diese Ladeversuche kosten auch jedesmal viel Zeit. Bei vielen Bildern kann sich so die Ladezeit der Geschichte enorm verzögern.
+Deshalb kann diese nicht mehr erreichbaren Domains in eine Liste in der Konfiguration aufnehmen:
 ```json
   "images_ignore_domain_url": [
     "https://www.DOMAIN.org",
     "https://www.DOMAIN2.org"
   ],
-```  
+```
 
-Wichtig: Es wird nicht die Domainadresse überprüft, sondern der Beginn der Url. D.h. die Url des nicht mehr erreichbaren Bildes muss exakt mit dem konfigurierten Eintrag beginnen.  
-Beispiel 1:  
+Wichtig: Es wird nicht die Domainadresse überprüft, sondern der Beginn der Url. D.h. die Url des nicht mehr erreichbaren Bildes muss exakt mit dem konfigurierten Eintrag beginnen.
+Beispiel 1:
 Url: https://www.my.org/image1.jpg
 Config: https://www.my.org
 
-Bild wird ignoriert.  
+Bild wird ignoriert.
 
-Beispiel 2:  
+Beispiel 2:
 Url: https://www.my.org/image1.jpg
 Config: http://www.my.org
 
-Bild wird nicht igniert, es wird versucht das Bild zu laden.  
-Grund: Die Domaine wurde mit http:// definiert und die Url beginnt mit https://  
+Bild wird nicht igniert, es wird versucht das Bild zu laden.
+Grund: Die Domaine wurde mit http:// definiert und die Url beginnt mit https://
 
 ## Konfiguration
 
-Die Konfiguration des Python-Scriptes erfolgt in einer seperaten json-Datei. Der Name der Datei ist beliebig und wird als Parameter beim Aufruf mitgegeben.  
-Eine Beispiel json-Datei ist enthalten und sieht wie folgt aus:  
+Die Konfiguration des Python-Scriptes erfolgt in einer seperaten json-Datei. Der Name der Datei ist beliebig und wird als Parameter beim Aufruf mitgegeben.
+Eine Beispiel json-Datei ist enthalten und sieht wie folgt aus:
 ```json
 {
   "question_class": "question-content",
@@ -608,13 +608,13 @@ Eine Beispiel json-Datei ist enthalten und sieht wie folgt aus:
 }
 ```
 
-Folgende Werte müssen angepasst werden:  
+Folgende Werte müssen angepasst werden:
 Wert|Beispiel|Bedeutung
 --|--|--
 folder|c:/story|Dieses ist der Hauptordner, in dem alle Stories gespeichert werden. Pro Story wird in diesem Ordner ein weiterer Ordner mit dem Namen der Story angelegt
 foldername_image|image|Alle Bilder werden in diesem Unterordner gespeichert. Pro Story gibt es einen Unterordner `image`. Eine Änderung des Namens ist möglich, wurde aber nicht getestet.
 connect_invalid_image_empty_image|false oder true|Wenn ein Bild nicht geladen werden kann oder es mit "" im replacement-Abschnitt angegeben wurde, so wird mit True stattdessen ein leeres Images verwendet (angegeben unter empty_image)
-connect_always_images|true/false|Wenn true, werden die Bilder nicht mehr aus dem Internet, sondern aus dem Ordner 'foldername_images_shadow_copy' geladen 
+connect_always_images|true/false|Wenn true, werden die Bilder nicht mehr aus dem Internet, sondern aus dem Ordner 'foldername_images_shadow_copy' geladen
 foldername_images_shadow_copy|personal_settings/images|Name des Ordners, in dem alle Bilder gespeichert werden
 foldername_personal_tags|personal_tags|Name des Ordners, in dem die JSON-Dateien für die eigenen persönlichen Beschreibungen
 create_always_personal_settings_file|false oder true|Soll die Datei für personal_settings automatisch angelegt werden. Wenn Ja, muss in 'default_file' eine vorhandene Vorlagen-Datei angegeben werden
@@ -637,30 +637,30 @@ urls|["..."]|Liste der Urls der zu speichernden Stories.
 
 ## Aufruf
 
-Das python-Script kann in der Eingabeaufforderung / Terminal / Konsole ausgeführt werden:  
+Das python-Script kann in der Eingabeaufforderung / Terminal / Konsole ausgeführt werden:
 ```
-python scraper.py <JSON-File>
+python src/scraper.py <JSON-File>
 ```
 
-e.g.  
+e.g.
 ```
-python scraper.py scraper_config_sample.json
+python src/scraper.py scraper_config_sample.json
 ```
 
 ## FAQ
 
-Q: Ich bekomme die Fehlermeldung `RecursionError: maximum recursion depth exceeded`  
+Q: Ich bekomme die Fehlermeldung `RecursionError: maximum recursion depth exceeded`
 A: Die Geschichten sind rekursiv aufgebaut und werden auch rekursiv eingelesen.
 Jedes rekursive Einlesen verbraucht viel Speicher und es besteht die Gefahr, dass der Speicher 'überläuft'.
 Python bietet hierzu einen eingebauten Schutz, deren Rekursionstiefe man aber
 auf eigene Gefahr überschreiben kann. In den default-Einstellungen wird Wert bereits
 mit einem höheren Wert überschrieben ```"recursionlimit": 1500```. Bei einigen sehr großen Geschichten
-(z.B. über 6000 Chapter) ist der Wert aber immer noch zu niedrig. Der Wert kann dann auf eigenes Risiko erhöht werden.  
+(z.B. über 6000 Chapter) ist der Wert aber immer noch zu niedrig. Der Wert kann dann auf eigenes Risiko erhöht werden.
 
-Q: Ich bekomme beim Abruf die Fehlermeldung `('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))`  
+Q: Ich bekomme beim Abruf die Fehlermeldung `('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))`
 A: Webseiten wie chyoa verhindern den Zugriff von automatisierten Scripten und Robotern.
 Wenn ein Webserver denkt, hier sitzt kein Mensch vor einem Browser, sondern ein automatisiertes Script,
-wird die Verbindung mit der o.g. Meldung abgebrochen. 
+wird die Verbindung mit der o.g. Meldung abgebrochen.
 Deshalb wird versucht, über diverse Einstellungen ein menschenähnliches Klickverhalten
 zu simulieren (z.B. über die Einstellung `http_header`, die einen Browser vortäuschen).
 Dazu gehören auch die Einstellungen `waiting_time_between_downloads_of` und `waiting_time_between_downloads_until`.
@@ -668,31 +668,31 @@ Hierbei wird zwischen den Seitenabrufen eine zufällige Wartezeit verstrichen la
 Die default-Werte von 2 und 5 haben sich für viele Seiten bewährt, bei großen Geschichten
 kam es trotzdem zu einem Abbruch, dann müssen diese Werte erhöht werden, z.B. auf 3 und 7.
 
-Q: Ich bekomme ich Fehlermeldung `HTTP-Error story link: https://chyoa.com/chapter/xyz.12345678: 404 Client Error: Not Found for url`  
+Q: Ich bekomme ich Fehlermeldung `HTTP-Error story link: https://chyoa.com/chapter/xyz.12345678: 404 Client Error: Not Found for url`
 A: Ein Link auf einer Geschichtenseite verlinkt zu eines Seite, die nicht geladen werden kann, oder
 die nicht vorhanden ist. Häufig ist das ein LINK zu einer bestehenden Seite, die chyoa über eine
-so genannte Weiterleitung realisiert hat und die - auch im Browser selber - nicht funktioniert. 
-Es handelt sich also nicht um ein Fehler im Script, sondern die Verlinkung in der Geschichte ist fehlerhaft.  
+so genannte Weiterleitung realisiert hat und die - auch im Browser selber - nicht funktioniert.
+Es handelt sich also nicht um ein Fehler im Script, sondern die Verlinkung in der Geschichte ist fehlerhaft.
 
 Q: When I try to load the page, I get an error message that ends with something like
 ```script
 story_id = story_id + 1
 TypeError: unsupported operand type(s) for +: 'NoneType’ and ‘int’
-```  
+```
 
-A: Der Fehler kann viele Ursachen haben. Es kann ein Fehler auf der Geschichte mit so genannten Links aufgetreten sein. Es kann aber auch sein, dass vorher zuviele Bilder herunter geladen wurden bzw. das Laden wurde mit einem Fehler beendet.    
+A: Der Fehler kann viele Ursachen haben. Es kann ein Fehler auf der Geschichte mit so genannten Links aufgetreten sein. Es kann aber auch sein, dass vorher zuviele Bilder herunter geladen wurden bzw. das Laden wurde mit einem Fehler beendet.
 Bei mir ist der Fehler z.B. aufgetreten, als das Laden bei mind. vier Bilder mit einem Fehler (z.B. nicht gefunden) abgebrochen ist. Nachdem die Bilder über die `personal_settings` ausgeschlossen wurden, funktionierte das Laden der Geschichte.
 
 
 ## Hinweise
 
-Einige Geschichten verweisen unter "what's next" auf bereits bestehende Kapitel in einem anderen  Ablauf (Rekursivität). Damit hieraus keine endlose Rekursion wird, wird die Verfolgung des Links an dieser Stelle abgebrochen. In der Konsolenausgabe erfolgt der Hinweis:  
+Einige Geschichten verweisen unter "what's next" auf bereits bestehende Kapitel in einem anderen  Ablauf (Rekursivität). Damit hieraus keine endlose Rekursion wird, wird die Verfolgung des Links an dieser Stelle abgebrochen. In der Konsolenausgabe erfolgt der Hinweis:
 ```
 Url: https://chyoa.com/chapter/... exists and links from url do not follow!.
 ```
 
 Beim Speichern versucht das Programm ebenfalls, diese Datei mehrfach abzuspeichern, was natürlich nicht notwendig ist.
-Es wird aber eine Fehlemeldung ausgegeben, die in diesem Fall ignoriert werden kann: 
+Es wird aber eine Fehlemeldung ausgegeben, die in diesem Fall ignoriert werden kann:
 
 ```
 File can not saved, because filename exists!
@@ -700,7 +700,7 @@ File can not saved, because filename exists!
 
 ### Entwicklung / debugging
 
-Um die Funktionsweise zu testen bzw. während der Entwicklung detaillierte Ausgaben zu bekommen, muss die Umgebungsvariable `DEBUG` gesetzt werden.  
+Um die Funktionsweise zu testen bzw. während der Entwicklung detaillierte Ausgaben zu bekommen, muss die Umgebungsvariable `DEBUG` gesetzt werden.
 
 ```bash
 export DEBUG=True
