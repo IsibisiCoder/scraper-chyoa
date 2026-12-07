@@ -24,6 +24,83 @@ def make_node(chapter_id, title=None):
     return Node(chapter)
 
 
+def make_total_node(chapter_id, title=None):
+    node = make_node(chapter_id, title)
+    node.value.header1 = f"Header {chapter_id}"
+    node.value.header2 = f"Story {chapter_id}"
+    node.value.counter = chapter_id
+    node.value.soup = object()
+    node.value.content = f"<p>Content {chapter_id}</p>"
+    node.value.question = "What's next?"
+    node.value.meta = SimpleNamespace(
+        author="",
+        published_time_short="",
+        modified_time_short="",
+        likes="",
+        views="",
+        tag="",
+        description="",
+        category="",
+        pov="",
+        language="",
+        translate_from="",
+        translate_with="",
+        url="",
+    )
+    return node
+
+
+def test_create_total_uses_internal_anchors_and_skips_redirect_chapters(tmp_path):
+    root = make_total_node(1, "Root")
+    child = make_total_node(2, "Child")
+    sibling = make_total_node(3, "Sibling")
+    redirect = make_total_node(4, "Redirect")
+    root.add_child(child)
+    root.add_child(sibling)
+    root.add_child(redirect)
+    root.value.links = [
+        SimpleNamespace(link_text="Child", chapter=child.value, redirect=False),
+        SimpleNamespace(link_text="Sibling", chapter=sibling.value, redirect=False),
+        SimpleNamespace(link_text="Redirect to child", chapter=child.value, redirect=True),
+    ]
+    child.value.links = []
+    sibling.value.links = []
+    redirect.value.links = []
+
+    story = SimpleNamespace(
+        story_title="Test Story",
+        story_image="",
+        filename_map="Test-map.html",
+        filename_total="Test-total.html",
+        folderpath_story=str(tmp_path),
+        personal_tags=None,
+        root_chapter=root.value,
+    )
+    config = SimpleNamespace(
+        version="test",
+        translate=False,
+        override_html_sites=True,
+    )
+
+    ChyoaHtml.create_total(False, story, root, config)
+
+    with open(tmp_path / story.filename_total, encoding="utf-8") as total_file:
+        soup = BeautifulSoup(total_file.read(), "html.parser")
+
+    assert [chapter.get("id") for chapter in soup.select("p.storyheader2")] == ["1", "2", "3"]
+    assert [link["href"] for link in soup.select(".map a")] == ["#1", "#2", "#3", "#2"]
+    assert [link["href"] for link in soup.select(".question-content .list-item a")] == ["#2", "#3", "#2"]
+    assert soup.find(id="4") is None
+    previous_links = soup.select(".question-content .list-item-previous a")
+    assert "#1" in [link["href"] for link in previous_links]
+    chapter_ids = {chapter.get("id") for chapter in soup.select("p.storyheader2")}
+    assert all(
+        link["href"][1:] in chapter_ids
+        for link in soup.select('a[href^="#"]')
+        if link["href"] != "#"
+    )
+
+
 def test_create_map_links_handles_deep_trees_without_recursion():
     root = make_node(0)
     current = root

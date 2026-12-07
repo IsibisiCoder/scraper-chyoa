@@ -124,6 +124,8 @@ class Chyoa:
                 self.save_stories(debug, config, story, queue)
 
                 ChyoaHtml.create_map(debug, story, root_node, config)
+                if config.whole_story_one_page:
+                    ChyoaHtml.create_total(debug, story, root_node, config)
 
                 if getattr(config, 'create_epub', False):
                     print("[Generate EPUB]")

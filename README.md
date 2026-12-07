@@ -6,7 +6,7 @@ This Python script allows you to download interactive stories from the Story web
 
 * Saving a chapter as a separate HTML page
 * Saving the overview (map) as a separate HTML page
-* Saving all chapters in one HTML page
+* Saving all chapters in one HTML page (when `whole_story_one_page` is enabled), with an internal chapter map
 * Export the full story as an EPUB e-book (with nested Table of Contents, images, and chapter links)
 * The overview (map) is integrated into the HTML page
 * Adjusting the links to the local HTML pages or internal chapters
@@ -191,7 +191,6 @@ A sample JSON file is included and looks like this:
   "multiple_pages": true,
   "whole_story_one_page": false,
   "override_html_sites": true,
-  "recursionlimit": 1500,
   "show_error_loading_image": true,
   "show_skip_loading_image": true,
   "show_chapter_name_loading_story": false,
@@ -265,7 +264,6 @@ multiple_pages|false or true|one HTML page will be created per chapter
 whole_story_one_page|false or true|All chapters be saved in a shared HTML page
 override_html_sites|false or true|If, when saving the HTML page, it is determined that this page already exists, this option determines whether the existing page is overwritten. This can be the case with recursively linked stories (but should not be). However, this is always the case when saving the map file and the start file of the story.
 storyname_with_id|false or true|If true, the story folder name will include the story ID.
-recursionlimit|1500|The pages at chyoa are recursively structured, and in Python there is a default value for the recursion depth. The default value can be adjusted here if necessary.
 show_error_loading_image|false or true|If an embedded image cannot be loaded, the error should be displayed
 directory_exists_skip_download|false or true|if the story directory exists, skip the download
 waiting_time_between_downloads_of|2|A wait time to prevent the web server from becoming overloaded, of time in seconds
@@ -291,14 +289,6 @@ python src/scraper.py scraper_config_sample.json
 ```
 
 ## FAQ
-
-Q: I'm getting the following error message: `RecursionError: maximum recursion depth exceeded`
-A: The stories are structured recursively and are also read in recursively.
-Each recursive read operation consumes a lot of memory, and there is a risk of a “memory overflow.”
-Python offers built-in protection for this, but you can
-override the recursion depth at your own risk. In the default settings, the value is already
-overridden with a higher value: ```“recursionlimit”: 1500```. For some very large stories
-(e.g., over 6,000 chapters), however, this value is still too low. You can then increase the value at your own risk.
 
 Q: When I try to retrieve the data, I get the following error message: `('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))`
 A: Websites like chyoa prevent automated scripts and bots from accessing them.
@@ -550,7 +540,6 @@ Eine Beispiel json-Datei ist enthalten und sieht wie folgt aus:
   "multiple_pages": true,
   "whole_story_one_page": false,
   "override_html_sites": true,
-  "recursionlimit": 1500,
   "show_error_loading_image": true,
   "show_skip_loading_image": true,
   "show_chapter_name_loading_story": false,
@@ -622,7 +611,6 @@ default_file|default|Vorlagendatei für die personal_settings. Der suffix _mytag
 multiple_pages|false or true|one HTML page will be created per chapter
 whole_story_one_page|false or true|alle Kapitel werden in einer gemeinsame html-Seite gespeichert
 override_html_sites|false oder true|falls beim Speichern der html-Seite festgestellt wird, dass es diese Seite schon gibt, entscheidet diese Option darüber, ob die bestehende Seite überschrieben wird. Dieses kann bei rekursiv verlinkten Geschichten der Fall sein (sollte aber nicht). Bei der Speicherung der Map-Datei und der Startdatei der Geschichte ist das aber immer das Fall.
-recursionlimit|1500|Die Seiten bei chyoa sind rekursiv aufgebaut und in python gibt es ein default-Wert für die Rekursionstiefe. Der default-Wert kann hiermit bei Bedarf angepasst werden
 show_error_loading_image|false or true|Wenn ein eingebundenes Bild nicht geladen werden kann, soll der Fehler angezeigt werden
 directory_exists_skip_download|false or true|wenn das Story-Verzeichnis bereits existiert, überspringe den download
 waiting_time_between_downloads_of|2|Eine Wartezeit, um eine Überlastung des Webservers zu verhindern, von Zeit in Sekunden
@@ -648,14 +636,6 @@ python src/scraper.py scraper_config_sample.json
 ```
 
 ## FAQ
-
-Q: Ich bekomme die Fehlermeldung `RecursionError: maximum recursion depth exceeded`
-A: Die Geschichten sind rekursiv aufgebaut und werden auch rekursiv eingelesen.
-Jedes rekursive Einlesen verbraucht viel Speicher und es besteht die Gefahr, dass der Speicher 'überläuft'.
-Python bietet hierzu einen eingebauten Schutz, deren Rekursionstiefe man aber
-auf eigene Gefahr überschreiben kann. In den default-Einstellungen wird Wert bereits
-mit einem höheren Wert überschrieben ```"recursionlimit": 1500```. Bei einigen sehr großen Geschichten
-(z.B. über 6000 Chapter) ist der Wert aber immer noch zu niedrig. Der Wert kann dann auf eigenes Risiko erhöht werden.
 
 Q: Ich bekomme beim Abruf die Fehlermeldung `('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))`
 A: Webseiten wie chyoa verhindern den Zugriff von automatisierten Scripten und Robotern.

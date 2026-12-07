@@ -38,13 +38,13 @@ class ChyoaHtml:
         return htmltext
 
     @staticmethod
-    def _create_html_body(config, story, htmltext, node, first_page=False):
+    def _create_html_body(config, story, htmltext, node, first_page=False, total=False):
         """get html content of one chapter"""
         if first_page:
             htmltext = ChyoaHtml._create_meta(htmltext, story, node, config)
 
         htmltext.append('\n<aside><div class="description">')
-        if not first_page:
+        if not first_page and not total:
             htmltext.append(f'<div class="storytitleshort"><b>| Story: {story.story_title}</b></div>\n')
         htmltext = ChyoaHtml._create_description_chapter_body(htmltext, node)
         if first_page:
@@ -52,7 +52,8 @@ class ChyoaHtml:
             htmltext = ChyoaHtml._create_personal_tags_story_body(htmltext, story, node)
         htmltext.append('</div></aside>\n')
 
-        htmltext.append(f'<p id={str(node.value.chapter_id)} class="storyheader2">')
+        anchor_id = node.value.counter if total else node.value.chapter_id
+        htmltext.append(f'<p id={anchor_id} class="storyheader2">')
         if node.value.header2 and node.value.header2.strip():
             htmltext.append(f'{node.value.header2}')
         htmltext.append('</p>')
@@ -83,16 +84,28 @@ class ChyoaHtml:
         for links in node.value.links:
             chp = links.chapter
             fn = ""
-            if chp is not None:
-                fn = links.chapter.filename
-                #print(f"filelink: {fn}")
-            htmltext.append(f'<div class="list-item anker-text"><a href="{fn}">{links.link_text}</a></div>')
+            if total:
+                target_counter = getattr(chp, "counter", None)
+                fn = f"#{target_counter}" if target_counter is not None else "#"
+                htmltext.append(f'<div class="list-item"><a href="{fn}" class="anker-text">{links.link_text}</a></div>')
+            else:
+                if chp is not None:
+                    fn = links.chapter.filename
+                htmltext.append(f'<div class="list-item anker-text"><a href="{fn}">{links.link_text}</a></div>')
         htmltext.append('<br><hr>')
-        if node.parent is not None and node.parent.value is not None and node.parent.value.filename is not None:
-            htmltext.append(f'<div class="list-item-previous"><a href="{node.parent.value.filename}" class="anker-text-map-start">Previous Chapter</a></div>')
+        if node.parent is not None and node.parent.value is not None:
+            if total:
+                previous_href = f"#{node.parent.value.counter}"
+            elif node.parent.value.filename is not None:
+                previous_href = node.parent.value.filename
+            else:
+                previous_href = ""
+            if total or node.parent.value.filename is not None:
+                htmltext.append(f'<div class="list-item-previous"><a href="{previous_href}" class="anker-text-map-start">Previous Chapter</a></div>')
 
-        htmltext.append(f'<div class="list-item-previous"><a href="{story.root_chapter.filename}" class="anker-text-map-start">Start Over</a></div>')
-        if story.filename_map:
+        start_href = "#" if total else story.root_chapter.filename
+        htmltext.append(f'<div class="list-item-previous"><a href="{start_href}" class="anker-text-map-start">Start Over</a></div>')
+        if not total and story.filename_map:
             htmltext.append(f'<div class="list-item-previous"><a href="{story.filename_map}" class="anker-text-map-start">Map</a></div>')
         htmltext.append("</div>\n")
         return htmltext
@@ -111,7 +124,56 @@ class ChyoaHtml:
         save(story.folderpath_story, story.filename_map, node, htmltext, config.override_html_sites)
 
     @staticmethod
-    def _create_map_body(debug, htmltext, story, node, config):
+    def create_total(debug, story, root_node, config):
+        """Save all downloaded chapters in one HTML page with internal links."""
+        htmltext = []
+        htmltext = ChyoaHtml._create_html_head(config, htmltext, story, root_node, True)
+        htmltext = ChyoaHtml._create_javascript(htmltext)
+        htmltext = ChyoaHtml._create_map_body(
+            debug, htmltext, story, root_node, config, anchor_links=True
+        )
+
+        for node in ChyoaHtml._iter_total_chapters(root_node):
+            htmltext = ChyoaHtml._create_html_body(
+                config, story, htmltext, node, total=True
+            )
+            htmltext.append('<hr>')
+
+        htmltext.append("</body></html>")
+        save(
+            story.folderpath_story,
+            story.filename_total,
+            root_node,
+            htmltext,
+            config.override_html_sites,
+        )
+
+    @staticmethod
+    def _iter_total_chapters(root_node):
+        """Yield chapters in map order, skipping redirects and duplicate chapters."""
+        stack: list[tuple[Node, Links | None]] = [(root_node, None)]
+        seen_chapters = set()
+
+        while stack:
+            current_node, source_link = stack.pop()
+            if source_link is not None and source_link.redirect:
+                continue
+            if current_node.value is None or getattr(current_node.value, "redirect", False):
+                continue
+
+            counter = getattr(current_node.value, "counter", None)
+            chapter_key = counter if counter is not None else id(current_node.value)
+            if getattr(current_node.value, "soup", None) is not None and chapter_key not in seen_chapters:
+                seen_chapters.add(chapter_key)
+                yield current_node
+
+            links = getattr(current_node.value, "links", [])
+            for index in range(len(current_node.children) - 1, -1, -1):
+                source_link = links[index] if index < len(links) else None
+                stack.append((current_node.children[index], source_link))
+
+    @staticmethod
+    def _create_map_body(debug, htmltext, story, node, config, anchor_links=False):
         htmltext.append('\n<div class="description">')
         htmltext = ChyoaHtml._create_description_chapter_body(htmltext, node)
         htmltext = ChyoaHtml._create_description_story_body(htmltext, node, config)
@@ -122,7 +184,9 @@ class ChyoaHtml:
         htmltext.append('<div class="toggleButton"><button id="toggleAll">Expand all</button></div>')
         style = "margin-left: 30px;"
         htmltext.append(f'<div class="map" style="{style}">')
-        htmltext = ChyoaHtml._create_map_links(debug, node, htmltext, True)
+        htmltext = ChyoaHtml._create_map_links(
+            debug, node, htmltext, True, anchor_links=anchor_links
+        )
         htmltext.append('</div>')
         return htmltext
 
@@ -137,7 +201,7 @@ class ChyoaHtml:
         return htmltext
 
     @staticmethod
-    def _create_map_links(debug, node, htmltext, follow, level=0):
+    def _create_map_links(debug, node, htmltext, follow, level=0, anchor_links=False):
         """create links"""
         stack: list[tuple[bool, Node, bool, Links | None]] = [(False, node, follow, None)]
         while stack:
@@ -162,6 +226,15 @@ class ChyoaHtml:
                 elif not current_node.value.title:
                     linktext = source_link.link_text
                     chapter_title = linktext
+
+            if anchor_links:
+                target = (
+                    source_link.chapter
+                    if source_link is not None and source_link.redirect
+                    else current_node.value
+                )
+                target_id = getattr(target, "counter", None)
+                href = f"#{target_id}" if target_id is not None else "#"
 
             additional_text = ""
             if current_node.value.meta:

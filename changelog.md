@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+Fixed:   Chapter reading has been switched from recursive to linear processing. Very large stories are now loaded without error messages.  
+Changed: The `recursivelimit` parameter is obsolete and has been removed  
+Changed: New folders named “src” and “tests” have been added. Therefore, the file path has changed to src/scraper.py  
+Changed: Redesign of the source code and creation of new unit tests  
+
+
 ## [1.4.1] - 2026-11-21
 Fixed:   [Issue 6](https://github.com/IsibisiCoder/scraper-chyoa/issues/6): The website has switched to a revised and significantly stricter registration policy. The login has been updated and is now working again.
 
