@@ -19,6 +19,7 @@ def make_node(chapter_id, title=None):
         filename=f"{chapter_id}.html",
         chapter_id=chapter_id,
         redirect=False,
+        links=[],
     )
     return Node(chapter)
 
@@ -63,3 +64,35 @@ def test_create_map_links_keeps_sibling_chapters_in_order():
         child_links.append(link["href"])
 
     assert child_links == ["1.html", "2.html"]
+
+
+def test_create_map_links_uses_parent_link_for_redirect_chapters():
+    root = make_node(0)
+    redirect = make_node(1)
+    redirect.value.title = ""
+    redirect.value.header1 = ""
+    redirect.value.filename = ""
+    redirect.value.meta = None
+    redirect_child = make_node(2)
+    redirect.add_child(redirect_child)
+    root.add_child(redirect)
+
+    target = SimpleNamespace(filename="existing-chapter.html")
+    root.value.links.append(
+        SimpleNamespace(
+            redirect=True,
+            chapter=target,
+            url="https://chyoa.com/chapter/existing",
+            link_text="Continue to the existing chapter",
+        )
+    )
+
+    htmltext = ChyoaHtml._create_map_links(False, root, [], True)
+    soup = BeautifulSoup("".join(htmltext), "html.parser")
+    anchors = soup.find_all("a")
+
+    assert [anchor.get_text() for anchor in anchors] == [
+        "Chapter 0 - Chapter 0",
+        "Continue to the existing chapter",
+    ]
+    assert anchors[1]["href"] == "existing-chapter.html"

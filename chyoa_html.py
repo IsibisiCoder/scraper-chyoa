@@ -3,6 +3,8 @@
 from datetime import datetime
 import time
 
+from chapter import Links
+from node import Node
 from util import save
 
 class ChyoaHtml:
@@ -137,21 +139,30 @@ class ChyoaHtml:
     @staticmethod
     def _create_map_links(debug, node, htmltext, follow, level=0):
         """create links"""
-        stack = [(False, node, follow)]
+        stack: list[tuple[bool, Node, bool, Links | None]] = [(False, node, follow, None)]
         while stack:
-            closing, current_node, current_follow = stack.pop()
+            closing, current_node, current_follow, source_link = stack.pop()
             if closing:
                 htmltext.append('</div>')
                 continue
 
             htmltext.append('<div class="node">')
-            stack.append((True, None, False))
-            if not current_follow:
-                continue
+            stack.append((True, current_node, False, None))
 
             linktext = current_node.value.header1
             if not linktext:
                 linktext = current_node.value.title
+            href = current_node.value.filename
+            chapter_title = current_node.value.title + " - " + linktext
+            if source_link is not None:
+                if source_link.redirect:
+                    target = source_link.chapter
+                    href = getattr(target, "filename", "") or source_link.url
+                    chapter_title = source_link.link_text
+                elif not current_node.value.title:
+                    linktext = source_link.link_text
+                    chapter_title = linktext
+
             additional_text = ""
             if current_node.value.meta:
                 if current_node.value.meta.author:
@@ -166,22 +177,33 @@ class ChyoaHtml:
                         published_time = f"{time}updated on {current_node.value.meta.published_time_short}"
                     published_time = published_time + '</span>'
 
-            childrenlen = len(current_node.children)
-            print(f"filename: {current_node.value.filename} - {current_node.value.title} - {linktext} - follow: {current_node.value.redirect} - {current_follow}")
+            children = current_node.children if current_follow and not (
+                source_link is not None and source_link.redirect
+            ) else []
+            childrenlen = len(children)
             htmltext = ChyoaHtml._create_button(
                 htmltext,
-                current_node.value.filename,
+                href,
                 current_node.value.chapter_id,
-                current_node.value.title + " - " + linktext,
+                chapter_title,
                 additional_text,
                 childrenlen > 0,
             )
             if childrenlen > 0:
                 style = "margin-left: 30px;"
                 htmltext.append(f'<div class="children" style="{style}">')
-                stack.append((True, None, False))
-                for child in reversed(current_node.children):
-                    stack.append((False, child, not child.value.redirect))
+                stack.append((True, current_node, False, None))
+                for index in range(len(children) - 1, -1, -1):
+                    child = children[index]
+                    child_link = (
+                        current_node.value.links[index]
+                        if index < len(current_node.value.links)
+                        else None
+                    )
+                    child_follow = not child.value.redirect
+                    if child_link is not None:
+                        child_follow = child_follow and not child_link.redirect
+                    stack.append((False, child, child_follow, child_link))
         return htmltext
 
     @staticmethod
