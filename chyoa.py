@@ -115,7 +115,7 @@ class Chyoa:
                         if not current_node.value.links_checked:
                             counter = self.scrape_links(debug, config, counter, current_node, queue, queue_to_collect)
 
-                root_node.new_check_all_chapters(debug, queue)
+                root_node.check_all_chapters(debug, queue)
 
                 copy_css(debug, story.folderpath_story, "style.css")
                 print("[saving]")
