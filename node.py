@@ -29,7 +29,7 @@ class Node:
     def check_all_chapters(debug, queue):
         for node in queue:
             for link in node.value.links:
-                contains_node = node.new_contains(debug, queue, link.url)
+                contains_node = Node.contains(debug, queue, link.url)
                 if contains_node is not None and contains_node.value is not None:
                     link.set_chapter(contains_node.value)
 
