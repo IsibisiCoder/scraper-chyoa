@@ -137,38 +137,51 @@ class ChyoaHtml:
     @staticmethod
     def _create_map_links(debug, node, htmltext, follow, level=0):
         """create links"""
-        linktext = node.value.header1
-
-        if not linktext:
-            linktext = node.value.title
-        additional_text = ""
-        if node.value.meta:
-            if node.value.meta.author:
-                additional_text = additional_text + f'<span class="author-link">by {node.value.meta.author}</span>'
-            if node.value.meta.published_time_short or node.value.meta.modified_time_short:
-                published_time = '<span class="publisheddate-link">'
-                if node.value.meta.published_time_short:
-                    published_time = f"{published_time} (created on {node.value.meta.published_time_short}"
-                if node.value.meta.published_time_short and node.value.meta.modified_time_short:
-                    published_time = f"{published_time},   "
-                if node.value.meta.modified_time_short:
-                    published_time = f"{time}updated on {node.value.meta.published_time_short}"
-                published_time = published_time + '</span>'
-
-        style = "margin-left: 30px;"
-        #display = "display: block;"
-        htmltext.append('<div class="node">')
-        if follow:
-            childrenlen = len(node.children)
-            htmltext = ChyoaHtml._create_button(htmltext, node.value.filename, node.value.chapter_id, node.value.title + " - " + linktext, additional_text, (childrenlen > 0))
-            if childrenlen > 0:
-                htmltext.append(f'<div class="children" style="{style}">')
-            for child in node.children:
-                follow = not child.value.redirect
-                htmltext = ChyoaHtml._create_map_links(debug, child, htmltext, follow, level + 1)
-            if childrenlen > 0:
+        stack = [(False, node, follow)]
+        while stack:
+            closing, current_node, current_follow = stack.pop()
+            if closing:
                 htmltext.append('</div>')
-        htmltext.append('</div>')
+                continue
+
+            htmltext.append('<div class="node">')
+            stack.append((True, None, False))
+            if not current_follow:
+                continue
+
+            linktext = current_node.value.header1
+            if not linktext:
+                linktext = current_node.value.title
+            additional_text = ""
+            if current_node.value.meta:
+                if current_node.value.meta.author:
+                    additional_text = additional_text + f'<span class="author-link">by {current_node.value.meta.author}</span>'
+                if current_node.value.meta.published_time_short or current_node.value.meta.modified_time_short:
+                    published_time = '<span class="publisheddate-link">'
+                    if current_node.value.meta.published_time_short:
+                        published_time = f"{published_time} (created on {current_node.value.meta.published_time_short}"
+                    if current_node.value.meta.published_time_short and current_node.value.meta.modified_time_short:
+                        published_time = f"{published_time},   "
+                    if current_node.value.meta.modified_time_short:
+                        published_time = f"{time}updated on {current_node.value.meta.published_time_short}"
+                    published_time = published_time + '</span>'
+
+            childrenlen = len(current_node.children)
+            print(f"filename: {current_node.value.filename} - {current_node.value.title} - {linktext} - follow: {current_node.value.redirect} - {current_follow}")
+            htmltext = ChyoaHtml._create_button(
+                htmltext,
+                current_node.value.filename,
+                current_node.value.chapter_id,
+                current_node.value.title + " - " + linktext,
+                additional_text,
+                childrenlen > 0,
+            )
+            if childrenlen > 0:
+                style = "margin-left: 30px;"
+                htmltext.append(f'<div class="children" style="{style}">')
+                stack.append((True, None, False))
+                for child in reversed(current_node.children):
+                    stack.append((False, child, not child.value.redirect))
         return htmltext
 
     @staticmethod
