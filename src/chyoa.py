@@ -121,9 +121,9 @@ class Chyoa:
                 copy_css(debug, story.folderpath_story, os.path.join(project_root, "style.css"))
                 print("[saving]")
 
-                self.save_stories(debug, config, story, queue)
-
-                ChyoaHtml.create_map(debug, story, root_node, config)
+                if config.multiple_pages:
+                    self.save_stories(debug, config, story, queue)
+                    ChyoaHtml.create_map(debug, story, root_node, config)
                 if config.whole_story_one_page:
                     ChyoaHtml.create_total(debug, story, root_node, config)
 

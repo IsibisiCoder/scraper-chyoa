@@ -35,6 +35,10 @@ def main():
         sys.exit(1)
     config: Config = read_config(config_file, version)
 
+    if not config.multiple_pages and not config.whole_story_one_page:
+        print("Configuration error: Please set either `multiplepages` or `wholeStoryOnePage` to True")
+        sys.exit(1)
+
     if not config.question_class:
         print("configfile: question_class not found!")
         sys.exit(1)
@@ -92,6 +96,7 @@ def read_config(config_file: dict, version) -> Config:
     chapter_htmltag = config_file.get("htmltag", "div")
     project_root = Path(__file__).resolve().parents[1]
     folderpath_stories = config_file.get("folder", str(project_root / "story"))
+    multiple_pages = config_file.get("multiple_pages", True)
     whole_story_one_page = config_file.get("whole_story_one_page", True)
     override_html_sites = config_file.get("htmlSiteOverride", False)
     storyname_with_id = config_file.get("storyname_with_id", True)
@@ -146,6 +151,7 @@ def read_config(config_file: dict, version) -> Config:
         content_class,
         chapter_htmltag,
         storyname_with_id,
+        multiple_pages,
         whole_story_one_page,
         override_html_sites,
         folderpath_stories,
