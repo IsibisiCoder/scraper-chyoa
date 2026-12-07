@@ -124,9 +124,9 @@ class Chyoa:
 
                 ChyoaHtml.create_map(debug, story, root_node, config)
 
-#                if getattr(config, 'create_epub', False):
-#                    print("[Generate EPUB]")
-#                    self.save_epub(debug, config, story, root_node)
+                if getattr(config, 'create_epub', False):
+                    print("[Generate EPUB]")
+                    ChyoaEpub.save_epub(debug, config, story, root_node)
 
                 self.save_nodes(debug, queue, story)
 
