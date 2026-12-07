@@ -1,188 +1,93 @@
-"""Combine downloaded chapter pages into one linked HTML story."""
+"""Rebuild a story's combined HTML file from its saved content.json."""
 
 import argparse
 import re
+import sys
 from pathlib import Path
-from typing import Any, Literal
+from types import SimpleNamespace
 
-CHAPTER_FILE_PATTERN = re.compile(r"^(\d{4})[-_].+\.html$", re.IGNORECASE)
+SOURCE_DIR = Path(__file__).resolve().parents[1]
+if str(SOURCE_DIR) not in sys.path:
+    sys.path.insert(0, str(SOURCE_DIR))
 
-def _tag_text(markup):
-    return re.sub(r"<[^>]*>", "", markup).strip()
-
-
-def _escape_text(text):
-    text = re.sub(r"&(?!#?\w+;)", "&amp;", text)
-    return text.replace("<", "&lt;").replace(">", "&gt;")
-
-
-def _chapter_details(path):
-    source = path.read_text(encoding="utf-8")
-    heading = re.search(
-        r"<p\b[^>]*class=[\"'][^\"']*\bstoryheader2\b[^\"']*[\"'][^>]*>(.*?)</p>",
-        source,
-        re.IGNORECASE | re.DOTALL,
-    )
-    opening_tag = re.search(
-        r"<p\b[^>]*class=[\"'][^\"']*\bstoryheader2\b[^\"']*[\"'][^>]*>",
-        source,
-        re.IGNORECASE,
-    )
-    chapter_id = ""
-    if opening_tag:
-        id_attribute = re.search(
-            r"\bid\s*=\s*(?:\"([^\"]+)\"|'([^']+)'|([^\s>]+))",
-            opening_tag.group(),
-            re.IGNORECASE,
-        )
-        if id_attribute:
-            chapter_id = next(value for value in id_attribute.groups() if value)
-
-    chapter_header = re.search(
-        r"<div\b[^>]*class=[\"'][^\"']*\bchapterheader\b[^\"']*[\"'][^>]*>(.*?)</div>",
-        source,
-        re.IGNORECASE | re.DOTALL,
-    )
-    chapter_number = _tag_text(chapter_header.group(1)) if chapter_header else ""
-    chapter_number = re.sub(r"\s+by\b.*$", "", chapter_number).strip()
-
-    secondary_heading = re.search(
-        r"<div\b[^>]*class=[\"'][^\"']*\bstoryheader1\b[^\"']*[\"'][^>]*>(.*?)</div>",
-        source,
-        re.IGNORECASE | re.DOTALL,
-    )
-    title = _tag_text(secondary_heading.group(1)) if secondary_heading else ""
-    if not title and heading:
-        title = _tag_text(heading.group(1))
-    if chapter_number and title:
-        toc_title = f"{chapter_number} - {title}"
-    else:
-        toc_title = title or chapter_number or path.stem
-
-    story_heading = re.search(
-        r"<h1\b[^>]*class=[\"'][^\"']*\bstorytitle\b[^\"']*[\"'][^>]*>(.*?)</h1>",
-        source,
-        re.IGNORECASE | re.DOTALL,
-    )
-    story_title = _tag_text(story_heading.group(1)) if story_heading else ""
-
-    body_start = re.search(r"<aside\b", source, re.IGNORECASE)
-    if not body_start:
-        body_start = re.search(r"<body\b[^>]*>", source, re.IGNORECASE)
-    body_end = re.search(r"</body\s*>", source, re.IGNORECASE)
-    if not body_start or not body_end or body_end.start() <= body_start.start():
-        raise ValueError(f"Cannot find chapter content in {path.name}")
-    content = source[body_start.start():body_end.start()]
-
-    return chapter_id, toc_title, story_title, content
+from bs4.element import Tag
+from chyoa_html import ChyoaHtml
+from node import Node
+from story import Story
+from story_data import load_nodes
 
 
-def _link_chapters(content, filename_to_id):
-    return re.sub(r"""href=(["'])(.*?)\1""",
-                  lambda match: _replace_link_href(match, filename_to_id),
-                  content, flags=re.IGNORECASE)
+def _output_filename(directory: Path) -> str:
+    map_files: list[Path] = sorted(directory.glob("*-map.html"))
+    if map_files:
+        return map_files[0].name.removesuffix("-map.html") + "-total.html"
+
+    story_name = re.sub(r"_\(\d{4}-\d{2}-\d{2}\)$", "", directory.name)
+    story_name = re.sub(r"_\(\d+\)$", "", story_name)
+    return f"{story_name}-total.html"
 
 
-def _replace_link_href(match, filename_to_id):
-    quote = match.group(1)
-    url = match.group(2)
-    filename = url.removeprefix("./")
-    if filename in filename_to_id:
-        return f"href={quote}#{filename_to_id[filename]}{quote}"
-    if filename.lower().endswith("-map.html"):
-        return f"href={quote}#toc{quote}"
-    return match.group(0)
-
-
-def generate_total_html(directory, output_file=None):
-    """Combine chapter files in *directory* and return the output path."""
+def generate_total_html(directory: Path) -> Path:
+    """Create and return the combined HTML file for a story directory."""
     directory = Path(directory)
     if not directory.is_dir():
-        raise ValueError(f"Not a directory: {directory}")
-    output_file = determine_output_filepath(directory, output_file)
+        raise ValueError(f"Not a story directory: {directory}")
 
-    chapter_files, chapters, filename_to_id = read_html_files(directory)
-    if output_file.resolve() in {path.resolve() for path in chapter_files}:
-        raise ValueError("The output file must not replace a chapter HTML file")
+    content_file = directory / "content.json"
+    if not content_file.is_file():
+        raise FileNotFoundError(f"Story data not found: {content_file}")
 
-    story_title = next((chapter[2] for chapter in chapters if chapter[2]), directory.name)
-    htmltext = []
-    html = [
-        "<!DOCTYPE html>",
-        '<html><head><meta charset="utf-8">',
-        f"<title>{_escape_text(story_title)}</title>",
-        '<link rel="stylesheet" href="style.css">',
-        "</head><body>",
-        f'<h1 class="storytitle">{_escape_text(story_title)}</h1>',
-        '<nav id="toc"><h2>Table of Contents</h2><ol>',
-    ]
-    for chapter_id, title, _, _ in chapters:
-        if chapter_id:
-            html.append(
-                f'<li><a href="#{chapter_id}">{_escape_text(title)}</a></li>'
-            )
-    html.extend(["</ol></nav>", "<hr>"])
-    html.extend(_link_chapters(chapter[3], filename_to_id) for chapter in chapters)
-    html.append("</body></html>")
-
-    output_file.parent.mkdir(parents=True, exist_ok=True)
-    output_file.write_text("\n".join(html), encoding="utf-8")
-    return output_file
-
-
-def determine_output_filepath(
-        directory: list[tuple[Literal[""] | str | Any, str | Literal[""] | Any, str | Literal[""], Any]],
-        output_file) -> Any:
-    if output_file is None:
-        map_files = sorted(directory.glob("*-map.html"))
-        output_file = (
-            map_files[0].with_name(map_files[0].name.removesuffix("-map.html") + "-total.html")
-            if map_files
-            else directory / f"{directory.name}-total.html"
-        )
-    else:
-        output_file = Path(output_file)
-    return output_file
-
-
-def read_html_files(directory) -> tuple[
-    Path, list[Path], list[tuple[Literal[""] | str | Any, str | Literal[""] | Any, str | Literal[""], Any]], dict[
-        str, str | Any]]:
-
-    chapter_files = sorted(
-        (path for path in directory.iterdir()
-         if path.is_file() and CHAPTER_FILE_PATTERN.match(path.name)),
-        key=lambda path: (int(CHAPTER_FILE_PATTERN.match(path.name).group(1)), path.name.lower()),
+    config = SimpleNamespace(
+        version="recreated from content.json",
+        translate=False,
+        override_html_sites=True,
     )
-    if not chapter_files:
-        raise ValueError(f"No numbered chapter HTML files found in {directory}")
+    story = Story(config)
+    story.folderpath_story = str(directory)
+    nodes = load_nodes(content_file)
+    root_node: Node | None = next(
+        (node for node in nodes if node.parent is None and node.value is not None),
+        None,
+    )
+    if root_node is None:
+        raise ValueError(f"No root chapter found in {content_file}")
 
-    chapters = [_chapter_details(path) for path in chapter_files]
-    filename_to_id = {
-        path.name: chapter[0]
-        for path, chapter in zip(chapter_files, chapters)
-        if chapter[0]
-    }
-    return chapter_files, chapters, filename_to_id
+    root_chapter = root_node.value
+    story.root_chapter = root_chapter
+    story.story_title = root_chapter.header2 or directory.name
+    story.story_header1 = root_chapter.header1
+    story.story_header2 = root_chapter.header2
+    story.filename_total = _output_filename(directory)
+    story.filename_map = story.filename_total.removesuffix("-total.html") + "-map.html"
+    story.story_image = ""
+
+    if root_chapter.soup is not None:
+        cover = root_chapter.soup.find("div", class_="cover")
+        image = cover.find("img") if isinstance(cover, Tag) else None
+        if isinstance(image, Tag):
+            story.story_image = image.get("src", "")
+
+    config.translate = bool(
+        root_chapter.meta and getattr(root_chapter.meta, "translate_from", "")
+    )
+    ChyoaHtml.create_total(False, story, root_node, config)
+    return directory / story.filename_total
 
 
 def main():
-    print("do not use the script")
-    return
     parser = argparse.ArgumentParser(
-        description="Combine numbered chapter HTML files into one story file."
+        description="Rebuild a story's *-total.html file from content.json."
     )
-    parser.add_argument("directory", type=Path, help="Directory containing chapter HTML files")
     parser.add_argument(
-        "-o",
-        "--output",
+        "directory",
         type=Path,
-        help="Output HTML path (defaults to the story's *-total.html filename in the directory)",
+        help="Story directory containing content.json",
     )
     args = parser.parse_args()
+
     try:
-        output_file = generate_total_html(args.directory, args.output)
-    except ValueError as error:
+        output_file = generate_total_html(args.directory)
+    except (OSError, ValueError, KeyError, TypeError) as error:
         parser.error(str(error))
     print(f"Created: {output_file}")
 

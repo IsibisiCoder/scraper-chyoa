@@ -198,3 +198,4 @@ class ChyoaEpub:
         safe_title = safe_title.replace(" ", "_") or "story"
         epub_filename = os.path.join(root_story.folderpath_story, f"{safe_title}.epub")
         epub.write_epub(epub_filename, book, {})
+        return epub_filename

@@ -19,6 +19,32 @@ This Python script allows you to download interactive stories from the Story web
 * You can prevent images from being downloaded from a local storage. This is useful, for example, when an image hosting service is no longer available (the domain is no longer accessible). This setting saves download time, since the download timeout always takes time.
 * The downloaded images can be cached locally. The next time you view them, the images will not be reloaded.
 
+## Recreate the combined HTML file
+
+If a story was downloaded without the combined `*-total.html` file, it can be
+created later from the saved `content.json` in that story's folder:
+
+```bash
+python src/tools/create-html-totalfile.py /path/to/story-folder
+```
+
+The script writes the `*-total.html` file into the story folder. It uses the
+existing `*-map.html` filename when available; otherwise, it derives the name
+from the folder.
+
+## Recreate an EPUB
+
+An EPUB can also be generated later from the saved `content.json`:
+
+```bash
+python src/tools/create-epub.py /path/to/story-folder
+```
+
+The script saves the EPUB in the story folder and automatically detects the
+local image folder from chapter content. Use `--image-folder` to specify it
+manually, or `--no-include-url` / `--no-include-meta` to omit chapter URLs or
+metadata.
+
 ## personal tags
 
 It is possible to define your own tags, such as keywords, notes, ratings, etc. These tags are then included in the HTML file when it is generated.
