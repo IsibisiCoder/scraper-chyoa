@@ -7,10 +7,10 @@ import json
 
 class PersonalSettings:
     """class with personal settings of the chapter or story"""
-    def __init__(self, debug, config):
+    def __init__(self, debug, config, story):
         self.debug = debug
         self.config = config
-        self.personal_settings_file = f"{self.config.foldername_personal_settings}/{self.config.foldername_story_with_id}_{self.config.suffix_personal_settings}.json"
+        self.personal_settings_file = f"{self.config.foldername_personal_settings}/{story.foldername_story_with_id}_{self.config.suffix_personal_settings}.json"
         if self.debug:
             print(f"personal settings file: '{self.personal_settings_file}'")
 
@@ -18,7 +18,7 @@ class PersonalSettings:
         """read json file with personal settings"""
 
         if not self.personal_settings_file:
-            return None
+            return None, None
         if not os.path.exists(self.personal_settings_file):
             if not self.config.create_always_personal_settings_file:
                 return None, None

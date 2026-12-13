@@ -7,7 +7,6 @@
   "multiple_pages": true,
   "whole_story_one_page": false,
   "override_html_sites": false,
-  "recursionlimit": 1500,
   "show_error_loading_image": true,
   "show_skip_loading_image": true,
   "show_chapter_name_loading_story": false,
@@ -15,6 +14,7 @@
   "waiting_time_between_downloads_of": 2,
   "waiting_time_between_downloads_until": 5,
   "ignore_links": ["/new?type=", "Add a new chapter", "Write a chapter", "Link a chapter", "Customize choices"],
+  "http_download_timeout": 360,
   "http_header": {
     "http_header_user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0",
     "http_header_referer": "https://google.com"

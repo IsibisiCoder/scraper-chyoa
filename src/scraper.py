@@ -6,20 +6,21 @@ import os
 import json
 import requests
 import login
+from pathlib import Path
 from config import Config
 from chyoa import Chyoa
 
-#call: python scraper.py scraper_config.json <url>
+# Call: python src/scraper.py scraper_config.json <url>
 def main():
     """main"""
-    version = "scraper-chyoa V1.4.1"
+    version = "scraper-chyoa V1.5.0"
     print(f"{version}, MIT-License")
 
     debug = os.environ.get("DEBUG", False)
     if debug:
         print(f"args: {len(sys.argv)}")
     if len(sys.argv) < 2:
-        print("call: python scraper.py <config_file> optional: <url>")
+        print("call: python src/scraper.py <config_file> optional: <url>")
         sys.exit(1)
 
     config_json_file = sys.argv[1]
@@ -87,12 +88,14 @@ def load_config_file(config_json_file) -> dict:
         sys.exit(1)
 
 def read_config(config_file: dict, version) -> Config:
+    if isinstance(config_file, str):
+        config_file = json.loads(config_file)
     login_data = config_file.get("login")
     question_class = config_file.get("question_class", "question-content")
     content_class = config_file.get("chapter_class", "chapter-content")
     chapter_htmltag = config_file.get("htmltag", "div")
-    folderpath_stories = config_file.get("folder", "story")
-    recursion_limit = config_file.get("recursionlimit", 1500)
+    project_root = Path(__file__).resolve().parents[1]
+    folderpath_stories = config_file.get("folder", str(project_root / "story"))
     multiple_pages = config_file.get("multiple_pages", True)
     whole_story_one_page = config_file.get("whole_story_one_page", True)
     override_html_sites = config_file.get("htmlSiteOverride", False)
@@ -104,6 +107,7 @@ def read_config(config_file: dict, version) -> Config:
     waiting_time_between_downloads_of = config_file.get("waiting_time_between_downloads_of", 2)
     waiting_time_between_downloads_until = config_file.get("waiting_time_between_downloads_until", 5)
     ignore_links = config_file.get("ignore_links", [])
+    http_download_timeout = config_file.get("http_download_timeout", 30)
 
     http_header = config_file.get("http_header")
     http_header_user_agent = http_header.get("http_header_user_agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0")
@@ -147,7 +151,6 @@ def read_config(config_file: dict, version) -> Config:
         question_class,
         content_class,
         chapter_htmltag,
-        recursion_limit,
         storyname_with_id,
         multiple_pages,
         whole_story_one_page,
@@ -167,6 +170,7 @@ def read_config(config_file: dict, version) -> Config:
         waiting_time_between_downloads_until,
         http_header_user_agent,
         http_header_referer,
+        http_download_timeout,
         http_img_alt_text,
         http_img_alt_text_cover,
         images_ignore_domain_url,
