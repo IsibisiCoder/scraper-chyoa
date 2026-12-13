@@ -5,8 +5,8 @@ from urllib.parse import parse_qs, urlparse
 import shutil
 import re
 import requests
-
-import personal_settings
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 """
 create unique filename
@@ -88,44 +88,52 @@ def download_image(debug, config, story, img_url):
 
     filename = get_filename_from_url(img_url, story.folderpath_image)
     filepath = os.path.join(story.folderpath_image, filename)
-    filepath_relativ = os.path.join(config.foldername_image, filename)
+    filepath_relative = os.path.join(config.foldername_image, filename)
     if debug:
         print(f"Image filepath: {filepath}")
-        print(f"filepath relativ: {filepath_relativ}")
+        print(f"filepath relativ: {filepath_relative}")
         print(f"laenge: {len(filename)}")
         print(f"is_replacement: {is_replacement}")
 
     if not is_replacement:
         if debug:
             print(f"              downloading image url: {img_url}")
-        status_code = 200
+
         try:
-            #headers = {
-            #    "User-Agent": config.http_header_user_agent,
-            #   "Referer": config.http_header_referer
-            #}
             headers = {
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-                "Accept-Language": "de-DE,de;q=0.9,en-US;q=0.8,en;q=0.7",
-                "Referer": "https://google.com"
+                "User-Agent": config.http_header_user_agent,
+               "Referer": config.http_header_referer
             }
 
-            img_data = requests.get(img_url, stream=True, timeout=30, allow_redirects=False, headers=headers)
-            status_code = img_data.status_code
-            if status_code != 200:
-                if config.show_error_loading_image:
-                    print(f"                Error downloading image: Status {status_code} - {img_url}")
-                    if config.connect_invalid_image_empty_image:
-                        shutil.copy2(src=config.empty_image, dst=filepath)
-                    else:
-                        filepath_relativ = ""
-                    if story.personal_settings:
-                        story.personal_settings.write_personal_settings_with_ignore_url(img_url)
-                return ""
-            img_data.raise_for_status()
-            with open(filepath, "wb") as f:
-                for chunk in img_data.iter_content(chunk_size=8192):
-                    f.write(chunk)
+            retry_strategy = Retry(
+                total=5,
+                backoff_factor=5,
+                allowed_methods=["GET"]
+            )
+            adapter = HTTPAdapter(max_retries=retry_strategy)
+
+            session = requests.Session()
+            session.mount("https://", adapter)
+            session.mount("http://", adapter)
+
+            with session.get(img_url, stream=True, timeout=(5, config.http_download_timeout), allow_redirects=False, headers=headers) as response:
+                status_code = response.status_code
+                if status_code != 200:
+                    if config.show_error_loading_image:
+                        print(f"                Error downloading image: Status {status_code} - {img_url}")
+                        if config.connect_invalid_image_empty_image:
+                            shutil.copy2(src=config.empty_image, dst=filepath)
+                        else:
+                            filepath_relative = ""
+                        if story.personal_settings:
+                            story.personal_settings.write_personal_settings_with_ignore_url(img_url)
+                    return ""
+
+                response.raise_for_status()
+                with open(filepath, "wb") as f:
+                    for chunk in response.iter_content(chunk_size=8192):
+                        f.write(chunk)
+
             if debug:
                 print(f"image saved: {filepath}")
                 print(f"foldername_images_shadow_copy: {config.foldername_images_shadow_copy}")
@@ -144,7 +152,7 @@ def download_image(debug, config, story, img_url):
             if config.connect_invalid_image_empty_image:
                 shutil.copy2(src=config.empty_image, dst=filepath)
             else:
-                filepath_relativ = ""
+                filepath_relative = ""
             if story.personal_settings:
                 story.personal_settings.write_personal_settings_with_ignore_url(img_url)
         except requests.exceptions.ConnectionError:
@@ -153,7 +161,7 @@ def download_image(debug, config, story, img_url):
             if config.connect_invalid_image_empty_image:
                 shutil.copy2(src=config.empty_image, dst=filepath)
             else:
-                filepath_relativ = ""
+                filepath_relative = ""
             if story.personal_settings:
                 story.personal_settings.write_personal_settings_with_ignore_url(img_url)
         except requests.exceptions.Timeout:
@@ -162,7 +170,7 @@ def download_image(debug, config, story, img_url):
             if config.connect_invalid_image_empty_image:
                 shutil.copy(src=config.empty_image, dst=filepath)
             else:
-                filepath_relativ = ""
+                filepath_relative = ""
             if story.personal_settings:
                 story.personal_settings.write_personal_settings_with_ignore_url(img_url)
         except Exception as err:
@@ -171,7 +179,7 @@ def download_image(debug, config, story, img_url):
             if config.connect_invalid_image_empty_image:
                 shutil.copy2(src=config.empty_image, dst=filepath)
             else:
-                filepath_relativ = ""
+                filepath_relative = ""
             if story.personal_settings:
                 #print(f"p: {root_story.personal_settings.personal_settings_file}")
                 #root_story.personal_settings.write_personal_settings_with_ignore_url(img_url)
@@ -179,18 +187,18 @@ def download_image(debug, config, story, img_url):
     else:
         if img_url_replace == "":
             shutil.copy2(src=config.empty_image, dst=filepath)
-            return filepath_relativ
+            return filepath_relative
 
         if os.path.isfile(img_url_replace):
             shutil.copy2(img_url_replace, filepath)
             if debug:
-                print(f"              Image copied from local file: {img_url_replace} to {filepath_relativ}")
+                print(f"              Image copied from local file: {img_url_replace} to {filepath_relative}")
         else:
             if config.show_error_loading_image:
-                print(f"                Error copying image from local file: {img_url_replace} to {filepath_relativ}. File does not exist.")
-            filepath_relativ = ""
+                print(f"                Error copying image from local file: {img_url_replace} to {filepath_relative}. File does not exist.")
+            filepath_relative = ""
 
-    return filepath_relativ
+    return filepath_relative
 
 def copy_shadow_image(config, story, filepath, filename):
     foldername_images_shadow = f"{config.foldername_images_shadow_copy}/{story.foldername_story_with_id}"

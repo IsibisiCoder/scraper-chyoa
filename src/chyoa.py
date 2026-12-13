@@ -27,7 +27,8 @@ class Chyoa:
         """get all stories defined in urls"""
         print()
         # pylint: disable=W0612
-        for idx, url in enumerate(urls, 1):
+        print(f"[stories]       {len(urls)}")
+        for url in urls:
             try:
                 start = time.perf_counter()
                 counter = 1
@@ -70,12 +71,12 @@ class Chyoa:
                     print(f"root.imageFolderPath: {story.folderpath_image}")
 
                 print(f"[story]         {story.story_title}")
+                print(f"[downloading]   {url}")
                 print(f"[folder]        {story.folderpath_story}")
                 #if personal_tags_of_story:
                 #    print("[personal]      personal tags found")
                 if images_replacement_url:
                     print("[personal]      personal settings - replacement url for images found")
-                print(f"[downloading]   {url}")
 
                 #filename = self.create_filename(debug, story.story_header2, story.story_title, config.folderpath_stories)
                 #root_chapter.set_filename(filename)
@@ -146,6 +147,7 @@ class Chyoa:
 
             except requests.RequestException as e:
                 print(f"[ERROR]         Error loading {url}: {e}")
+
         print("[finished]")
 
     @staticmethod
@@ -242,16 +244,25 @@ class Chyoa:
         # Random pauses are inserted between two values to prevent the server from being locked out.
         wait_time = random.uniform(config.waiting_time_between_downloads_of, config.waiting_time_between_downloads_until)
         time.sleep(wait_time)
+
+        headers = {
+            "User-Agent": config.http_header_user_agent,
+            "Referer": config.http_header_referer
+        }
+        status_code = None
+        response_url = None
+
         try:
-            response = session.get(url)
+            response = session.get(url, stream=True, timeout=config.http_download_timeout, headers=headers)
             # If a link in chyao points to a new page, an HTTP redirect (302) is performed.
             # To intercept and evaluate this redirect, the response-url must be returned as well
             response_url = response.url
-            #status_code = response.status_code
+            status_code = response.status_code
             response.raise_for_status()
             soup = BeautifulSoup(response.text, 'html.parser')
             return soup, response_url
         except requests.exceptions.HTTPError as err_http:
+            print(f"[ERROR]         HTTP-Error story link: {status_code}, {response_url}")
             print(f"[ERROR]         HTTP-Error story link: {url}: {err_http}")
         except requests.RequestException as e:
             print(f"[ERROR]         Error loading site {url}: {e}")

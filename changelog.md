@@ -2,7 +2,11 @@
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-13
+Added:   New parameter `http_download_timeout`
+Added:   A JSON file named `content.json`, which contains all the raw data, is created in the stories folder. Using the new scripts `tools/create-epub.py` and `tools/create-html-totalfile.py`, along with the `content.json` file, you can generate an EPUB or `-total.html` file at a later time.  
 Fixed:   Chapter reading has been switched from recursive to linear processing. Very large stories are now loaded without error messages.  
+Changed: Retry mechanism built in for loading images  
 Changed: The `recursivelimit` parameter is obsolete and has been removed  
 Changed: New folders named “src” and “tests” have been added. Therefore, the file path has changed to src/scraper.py  
 Changed: Redesign of the source code and creation of new unit tests  

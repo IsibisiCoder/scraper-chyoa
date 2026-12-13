@@ -13,7 +13,7 @@ from chyoa import Chyoa
 # Call: python src/scraper.py scraper_config.json <url>
 def main():
     """main"""
-    version = "scraper-chyoa V1.4.2-dev"
+    version = "scraper-chyoa V1.5.0"
     print(f"{version}, MIT-License")
 
     debug = os.environ.get("DEBUG", False)
@@ -107,6 +107,7 @@ def read_config(config_file: dict, version) -> Config:
     waiting_time_between_downloads_of = config_file.get("waiting_time_between_downloads_of", 2)
     waiting_time_between_downloads_until = config_file.get("waiting_time_between_downloads_until", 5)
     ignore_links = config_file.get("ignore_links", [])
+    http_download_timeout = config_file.get("http_download_timeout", 30)
 
     http_header = config_file.get("http_header")
     http_header_user_agent = http_header.get("http_header_user_agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0")
@@ -169,6 +170,7 @@ def read_config(config_file: dict, version) -> Config:
         waiting_time_between_downloads_until,
         http_header_user_agent,
         http_header_referer,
+        http_download_timeout,
         http_img_alt_text,
         http_img_alt_text_cover,
         images_ignore_domain_url,

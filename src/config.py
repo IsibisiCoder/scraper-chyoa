@@ -44,6 +44,7 @@ class Config:
             waiting_time_between_downloads_until,
             http_header_user_agent,
             http_header_referer,
+            http_download_timeout,
             http_img_alt_text,
             http_img_alt_text_cover,
             images_ignore_domain_url,
@@ -106,6 +107,7 @@ class Config:
         # http headers and images
         self.http_header_user_agent = http_header_user_agent
         self.http_header_referer = http_header_referer
+        self.http_download_timeout = http_download_timeout
         self.http_img_alt_text = http_img_alt_text
         self.http_img_alt_text_cover = http_img_alt_text_cover
 

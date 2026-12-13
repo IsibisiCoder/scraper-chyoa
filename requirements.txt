@@ -5,3 +5,4 @@ ebooklib
 pytest
 lmstudio
 OpenAI
+urllib3
