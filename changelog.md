@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+Fixed:   The story could not be loaded if the first chapter was redirected (redirect URL). Loading was skipped without a comment.  
 
 ## [1.5.0] - 2026-12-13
 Added:   New parameter `http_download_timeout`

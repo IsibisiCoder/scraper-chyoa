@@ -13,7 +13,7 @@ from chyoa import Chyoa
 # Call: python src/scraper.py scraper_config.json <url>
 def main():
     """main"""
-    version = "scraper-chyoa V1.5.0"
+    version = "scraper-chyoa V1.5.1-dev"
     print(f"{version}, MIT-License")
 
     debug = os.environ.get("DEBUG", False)

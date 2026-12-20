@@ -195,6 +195,8 @@ MacOS and Linux:
     or pip3 install -r requirements.txt
 ```
 
+If you encounter problems with `source .venv/bin/activate` on Linux, you must specify the shell to use when running `activate`, e.g., `source .venv/bin/activate.fish`  
+
 Windows:
 ```
     python3 -m venv venv

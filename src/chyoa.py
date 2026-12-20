@@ -37,9 +37,12 @@ class Chyoa:
                 root_node = Node(root_chapter)
 
                 # root chapter
-                self.get_chapter_soup(debug, session, config, root_node)
+                response_url = self.get_chapter_soup(debug, session, config, root_node, True)
                 if root_chapter.soup is None:
+                    print(f"[SKIP]          No content found, skip loading story {url}, please check url: correct url are {response_url}")
                     continue
+                if url != response_url:
+                    url = response_url
                 self.scrape_content(debug, config, root_chapter)
                 self.scape_meta(debug, config, root_node)
                 root_chapter.meta.url = url
@@ -160,17 +163,19 @@ class Chyoa:
         """Load a saved queue and restore its tree and chapter references."""
         return load_chyoa_nodes(debug, story)
 
-    def get_chapter_soup(self, debug, session, config, current_node):
+    def get_chapter_soup(self, debug, session, config, current_node, first_chapter=False):
         soup, response_url = self.get_soup(session, config, current_node.value.url)
 
         if current_node.value.url != response_url:
-            if current_node.parent is not None and current_node.parent.value is not None:
-                current_node.parent.value.set_redirect(True, current_node.value.url, response_url)
-                if debug:
-                    print(f"[redirect]      {current_node.value.url} => {response_url}")
-            return
+            if not first_chapter:
+                if current_node.parent is not None and current_node.parent.value is not None:
+                    current_node.parent.value.set_redirect(True, current_node.value.url, response_url)
+                    if debug:
+                        print(f"[redirect]      {current_node.value.url} => {response_url}")
+                return response_url
+            current_node.value.url = response_url
         current_node.value.set_soup(soup)
-        return
+        return response_url
 
     @staticmethod
     def scrape_content(debug, config, chapter):
