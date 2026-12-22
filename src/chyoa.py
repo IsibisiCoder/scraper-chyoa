@@ -57,7 +57,7 @@ class Chyoa:
                 # personal settings
                 personal_settings = PersonalSettings(debug, config, story)
                 personal_tags_of_story, images_replacement_url = personal_settings.read_personal_settings()
-                story.set_personal_settings(personal_settings, personal_tags_of_story, images_replacement_url)
+                story.set_personal_settings(personal_settings, personal_tags_of_story)
 
                 # create folder with modified_time
                 folder = story.foldername_story_with_id

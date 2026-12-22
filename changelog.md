@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 Fixed:   The story could not be loaded if the first chapter was redirected (redirect URL). Loading was skipped without a comment.  
+Fixed:   Multiple hyphens in image filenames are combined into a single hyphen.  
+Fixed:   Underscores in image filenames are preserved
 
 ## [1.5.0] - 2026-12-13
 Added:   New parameter `http_download_timeout`

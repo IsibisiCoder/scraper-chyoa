@@ -45,7 +45,8 @@ def get_filename_from_url(url, folder):
 
     # The file name can be up to 255 characters long, so it must be shortened here
     short_filename_without_suffix = filename_without_suffix[:200]
-    short_filename_without_suffix = re.sub(r'[^a-zA-Z0-9áéíóàèìòîâûêäöüÄÖÜß\s]', "-", short_filename_without_suffix)
+    short_filename_without_suffix = re.sub(r'[^a-zA-Z0-9áéíóàèìòîâûêäöüÄÖÜß\s_-]', "-", short_filename_without_suffix)
+    short_filename_without_suffix = re.sub(r'-+', "-", short_filename_without_suffix)
     new_filepath = os.path.join(folder, short_filename_without_suffix + suffix)
     filename = f"{short_filename_without_suffix}{suffix}"
 
@@ -75,7 +76,10 @@ def download_image(debug, config, story, img_url):
             print(f"                Ignore image url is in ignore list: {img_url}")
         return ""
 
-    replacement_img_url, is_replacement = get_image_url_if_replacement_image_exists(story.images_replacement_url, img_url)
+    # read replacement image url list
+    _, images_replacement_url = story.personal_settings.read_personal_settings()
+
+    replacement_img_url, is_replacement = get_image_url_if_replacement_image_exists(images_replacement_url, img_url)
     img_url_replace = replacement_img_url
     if debug and is_replacement and config.show_skip_loading_image:
         print(f"                img_url_replace: {img_url_replace}")

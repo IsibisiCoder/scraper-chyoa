@@ -48,10 +48,9 @@ class Story:
         self.story_header1 = story_header1
         self.story_header2 = story_header2
 
-    def set_personal_settings(self, personal_settings, personal_tags, images_replacement_url):
+    def set_personal_settings(self, personal_settings, personal_tags):
         self.personal_settings = personal_settings
         self.personal_tags = personal_tags
-        self.images_replacement_url = images_replacement_url
 
     def set(self, story_image=None, filename=None, root_chapter=None, *legacy_args, **legacy_kwargs):
         self.story_image = legacy_kwargs.get("story_image", story_image)
