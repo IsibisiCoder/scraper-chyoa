@@ -19,6 +19,7 @@ class PersonalSettings:
 
         if not self.personal_settings_file:
             return None, None
+
         if not os.path.exists(self.personal_settings_file):
             if not self.config.create_always_personal_settings_file:
                 return None, None

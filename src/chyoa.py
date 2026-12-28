@@ -7,6 +7,8 @@ import os
 from typing import Any
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 from bs4 import BeautifulSoup
 from collections import deque
 
@@ -39,7 +41,7 @@ class Chyoa:
                 # root chapter
                 response_url = self.get_chapter_soup(debug, session, config, root_node, True)
                 if root_chapter.soup is None:
-                    print(f"[SKIP]          No content found, skip loading story {url}, please check url: correct url are {response_url}")
+                    print(f"[SKIP]          No content found, skip loading story {url}, please check url: correct url are {response_url}\n")
                     continue
                 if url != response_url:
                     url = response_url
@@ -252,13 +254,24 @@ class Chyoa:
 
         headers = {
             "User-Agent": config.http_header_user_agent,
-            "Referer": config.http_header_referer
+            "Referer": config.http_header_referer,
+            "Connection": "close"
         }
+        retry_strategy = Retry(
+            total=5,
+            backoff_factor=5,
+            allowed_methods=["GET"]
+        )
+        adapter = HTTPAdapter(max_retries=retry_strategy)
         status_code = None
         response_url = None
 
         try:
-            response = session.get(url, stream=True, timeout=config.http_download_timeout, headers=headers)
+            #session = requests.Session()
+            session.mount("https://", adapter)
+            session.mount("http://", adapter)
+
+            response = session.get(url, stream=True, timeout=(5, config.http_download_timeout), headers=headers)
             # If a link in chyao points to a new page, an HTTP redirect (302) is performed.
             # To intercept and evaluate this redirect, the response-url must be returned as well
             response_url = response.url
@@ -266,9 +279,10 @@ class Chyoa:
             response.raise_for_status()
             soup = BeautifulSoup(response.text, 'html.parser')
             return soup, response_url
+        except requests.exceptions.ConnectionError:
+            print(f"                ConnectionError: Please check your connection or the url. {url}")
         except requests.exceptions.HTTPError as err_http:
-            print(f"[ERROR]         HTTP-Error story link: {status_code}, {response_url}")
-            print(f"[ERROR]         HTTP-Error story link: {url}: {err_http}")
+            print(f"[ERROR]         HTTP-Error story link: {status_code}; Url: {url}; Http-Error: {err_http}")
         except requests.RequestException as e:
             print(f"[ERROR]         Error loading site {url}: {e}")
         return None, None

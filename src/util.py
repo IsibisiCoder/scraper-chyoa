@@ -106,7 +106,8 @@ def download_image(debug, config, story, img_url):
         try:
             headers = {
                 "User-Agent": config.http_header_user_agent,
-               "Referer": config.http_header_referer
+                "Referer": config.http_header_referer,
+                "Connection": "close"
             }
 
             retry_strategy = Retry(
