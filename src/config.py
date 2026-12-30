@@ -81,12 +81,15 @@ class Config:
         self.foldername_image = foldername_image
         self.folderpath_images_shadow_copy = folderpath_images_shadow_copy
         self.foldername_images_shadow_copy = foldername_images_shadow_copy
+        if self.foldername_images_shadow_copy:
+            if not self.foldername_images_shadow_copy.endswith("/"):
+                self.foldername_images_shadow_copy += "/"
+
         self.path_images_shadow_copy = ""
         if self.folderpath_images_shadow_copy:
             if not self.folderpath_images_shadow_copy.endswith("/"):
                 self.folderpath_images_shadow_copy += "/"
-        self.path_images_shadow_copy = f"{self.folderpath_images_shadow_copy}{self.foldername_images_shadow_copy}/"
-
+        self.path_images_shadow_copy = f"{self.folderpath_images_shadow_copy}{self.foldername_images_shadow_copy}"
 
         self.foldername_story_with_id = ""
         self.show_error_loading_image = show_error_loading_image
