@@ -33,7 +33,7 @@ class PersonalSettings:
                     print(f"[Warning]       default personal settings file can not copied: {default_filepath} => {self.personal_settings_file}, Exp: {e}")
                     return None, None
             else:
-                print(f"              default personal settings file not found: {default_filepath}")
+                print(f"[Warning]       default personal settings file not found: {default_filepath}")
                 return None, None
 
         try:

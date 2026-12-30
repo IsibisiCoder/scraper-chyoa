@@ -2,11 +2,14 @@
 
 ## [Unreleased]
 
+## [1.5.2] - 2026-12-30
+Fixed:   An incorrect URI was written to `personalsettings` when the `folderpath_images_shadow_copy` configuration was set.
+
 ## [1.5.1] - 2026-12-30
 Added:   Retry mechanism for downloading stories
-Added:   New configuration entry 'show_skip_ignore_domain_url' to specify whether skipped image URLs should be displayed (default=false)  
-Added:   New configuration entry 'folderpath_images_shadow_copy' to specify the root path of the image shadow folder. Default is empty.  
-Added:   New configuration entry 'folderpath_personal_settings' to specify the root path of personal settings-folder. Default is empty.  
+Added:   New configuration entry `show_skip_ignore_domain_url` to specify whether skipped image URLs should be displayed (default=false)  
+Added:   New configuration entry `folderpath_images_shadow_copy` to specify the root path of the image shadow folder. Default is empty.  
+Added:   New configuration entry `folderpath_personal_settings` to specify the root path of personal settings-folder. Default is empty.  
 Added:   The start date and time of the download are displayed
 Fixed:   The story could not be loaded if the first chapter was redirected (redirect URL). Loading was skipped without a comment.  
 Fixed:   Multiple hyphens in image filenames are combined into a single hyphen.  

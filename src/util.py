@@ -210,22 +210,24 @@ def download_image(debug, config, story, img_url):
     return filepath_relative
 
 def copy_shadow_image(config, story, filepath, filename):
-    foldername_images_shadow = f"{config.path_images_shadow_copy}{story.foldername_story_with_id}"
-    os.makedirs(foldername_images_shadow, exist_ok=True)
-    filepath_images_shadow = os.path.join(foldername_images_shadow, filename)
+    folderpath_images_shadow = f"{config.path_images_shadow_copy}{story.foldername_story_with_id}"
+    foldername_images_shadow = f"{config.foldername_images_shadow_copy}{story.foldername_story_with_id}"
+    os.makedirs(folderpath_images_shadow, exist_ok=True)
 
     counter = 0
-    dest_pfad = os.path.join(foldername_images_shadow, filename)
-    base_name, file_suffix = os.path.splitext(filepath_images_shadow)
+    dest_pfad = os.path.join(folderpath_images_shadow, filename)
+    dest_pfad_relative = os.path.join(foldername_images_shadow, filename)
+    base_name, file_suffix = os.path.splitext(dest_pfad)
     while os.path.exists(dest_pfad):
         if filecmp.cmp(dest_pfad, filepath, shallow=False):
-            return dest_pfad
+            return dest_pfad_relative
         new_filename = f"{base_name}_{counter}{file_suffix}"
-        dest_pfad = os.path.join(foldername_images_shadow, new_filename)
+        dest_pfad = os.path.join(folderpath_images_shadow, new_filename)
+        dest_pfad_relative = os.path.join(foldername_images_shadow, new_filename)
         counter += 1
 
     shutil.copy(src=filepath, dst=dest_pfad)
-    return dest_pfad
+    return dest_pfad_relative
 
 def get_image_url_if_replacement_image_exists(images_replacement_url, img_url):
     if not images_replacement_url:
