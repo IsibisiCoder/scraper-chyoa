@@ -72,7 +72,7 @@ def download_image(debug, config, story, img_url):
 
     #check if url is in ignore list or if url is in replacement list
     if check_if_ignore_image(config, img_url):
-        if config.show_skip_loading_image:
+        if config.show_skip_ignore_domain_url:
             print(f"                Ignore image url is in ignore list: {img_url}")
         return ""
 
@@ -141,10 +141,10 @@ def download_image(debug, config, story, img_url):
 
             if debug:
                 print(f"image saved: {filepath}")
-                print(f"foldername_images_shadow_copy: {config.foldername_images_shadow_copy}")
                 print(f"shadow copy image: {filepath}")
+                print(f"path_images_shadow_copy: {config.path_images_shadow_copy}")
 
-            if config.foldername_images_shadow_copy:
+            if config.path_images_shadow_copy:
                 dest_pfad = copy_shadow_image(config, story, filepath, filename)
                 if config.connect_always_images and story.personal_settings:
                     if debug:
@@ -194,19 +194,23 @@ def download_image(debug, config, story, img_url):
             shutil.copy2(src=config.empty_image, dst=filepath)
             return filepath_relative
 
-        if os.path.isfile(img_url_replace):
-            shutil.copy2(img_url_replace, filepath)
+        img_url_replace_absolute_path = f"{config.folderpath_images_shadow_copy}{img_url_replace}"
+
+        if debug:
+            print(f"img_url_replace_absolute_path: {img_url_replace_absolute_path}")
+        if os.path.isfile(img_url_replace_absolute_path):
+            shutil.copy2(img_url_replace_absolute_path, filepath)
             if debug:
-                print(f"              Image copied from local file: {img_url_replace} to {filepath_relative}")
+                print(f"              Image copied from local file: {img_url_replace_absolute_path} to {filepath_relative}")
         else:
             if config.show_error_loading_image:
-                print(f"                Error copying image from local file: {img_url_replace} to {filepath_relative}. File does not exist.")
+                print(f"                Error copying image from local file: {img_url_replace_absolute_path} to {filepath_relative}. File does not exist.")
             filepath_relative = ""
 
     return filepath_relative
 
 def copy_shadow_image(config, story, filepath, filename):
-    foldername_images_shadow = f"{config.foldername_images_shadow_copy}/{story.foldername_story_with_id}"
+    foldername_images_shadow = f"{config.path_images_shadow_copy}{story.foldername_story_with_id}"
     os.makedirs(foldername_images_shadow, exist_ok=True)
     filepath_images_shadow = os.path.join(foldername_images_shadow, filename)
 

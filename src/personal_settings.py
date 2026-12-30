@@ -10,7 +10,7 @@ class PersonalSettings:
     def __init__(self, debug, config, story):
         self.debug = debug
         self.config = config
-        self.personal_settings_file = f"{self.config.foldername_personal_settings}/{story.foldername_story_with_id}_{self.config.suffix_personal_settings}.json"
+        self.personal_settings_file = f"{self.config.path_personal_settings}{story.foldername_story_with_id}_{self.config.suffix_personal_settings}.json"
         if self.debug:
             print(f"personal settings file: '{self.personal_settings_file}'")
 
@@ -27,7 +27,11 @@ class PersonalSettings:
                 return None, None
             default_filepath = f"{self.config.personal_settings_default_file}_{self.config.suffix_personal_settings}.json"
             if os.path.isfile(default_filepath):
-                shutil.copy(default_filepath, self.personal_settings_file)
+                try:
+                    shutil.copy(default_filepath, self.personal_settings_file)
+                except Exception as e:
+                    print(f"[Warning]       default personal settings file can not copied: {default_filepath} => {self.personal_settings_file}, Exp: {e}")
+                    return None, None
             else:
                 print(f"              default personal settings file not found: {default_filepath}")
                 return None, None

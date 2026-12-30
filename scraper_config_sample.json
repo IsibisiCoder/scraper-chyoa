@@ -9,6 +9,7 @@
   "override_html_sites": false,
   "show_error_loading_image": true,
   "show_skip_loading_image": true,
+  "show_skip_ignore_domain_url": false,
   "show_chapter_name_loading_story": false,
   "directory_exists_skip_download": true,
   "waiting_time_between_downloads_of": 2,
@@ -24,6 +25,7 @@
     "http_img_alt_text_cover": "Cover Image",
     "foldername_image": "image",
     "connect_always_images": true,
+    "folderpath_images_shadow_copy": "",
     "foldername_images_shadow_copy": "personal_settings/images",
     "create_invalid_image_tags": true,
     "connect_invalid_image_empty_image": true,
@@ -40,6 +42,7 @@
     "include_meta_in_epub": true
   },
   "personal_settings": {
+    "folderpath_personal_settings": "",
     "foldername_personal_settings": "personal_settings",
     "suffix_personal_settings": "mytags",
     "default_file": "default",

@@ -13,7 +13,7 @@ from chyoa import Chyoa
 # Call: python src/scraper.py scraper_config.json <url>
 def main():
     """main"""
-    version = "scraper-chyoa V1.5.1-dev"
+    version = "scraper-chyoa V1.5.1"
     print(f"{version}, MIT-License")
 
     debug = os.environ.get("DEBUG", False)
@@ -102,6 +102,7 @@ def read_config(config_file: dict, version) -> Config:
     storyname_with_id = config_file.get("storyname_with_id", True)
     show_error_loading_image = config_file.get("show_error_loading_image", True)
     show_skip_loading_image = config_file.get("show_skip_loading_image", True)
+    show_skip_ignore_domain_url = config_file.get( "show_skip_ignore_domain_url", True)
     show_chapter_name_loading_story = config_file.get("show_chapter_name_loading_story", False)
     directory_exists_skip_download = config_file.get("directory_exists_skip_download", False)
     waiting_time_between_downloads_of = config_file.get("waiting_time_between_downloads_of", 2)
@@ -118,6 +119,7 @@ def read_config(config_file: dict, version) -> Config:
     http_img_alt_text_cover = image.get("http_img_alt_text_cover", "Cover Image")
     foldername_image = image.get("foldername_image", "image")
     connect_always_images = image.get("connect_always_images", False)
+    folderpath_images_shadow_copy = image.get("folderpath_images_shadow_copy", "")
     foldername_images_shadow_copy = image.get("foldername_images_shadow_copy", "personal_settings/images")
     connect_invalid_image_empty_image = image.get("connect_invalid_image_empty_image", False)
     empty_image = image.get("empty_image", "empty_image.png")
@@ -126,6 +128,7 @@ def read_config(config_file: dict, version) -> Config:
     images_ignore_domain_url = image.get("images_ignore_domain_url", [])
 
     personal_settings = config_file.get("personal_settings")
+    folderpath_personal_settings = personal_settings.get("folderpath_personal_settings", "")
     foldername_personal_settings = personal_settings.get("foldername_personal_settings", "personal_settings")
     suffix_personal_settings = personal_settings.get("suffix_personal_settings", "mytags")
     create_always_personal_settings_file = personal_settings.get("create_always_personal_settings_file", False)
@@ -158,12 +161,14 @@ def read_config(config_file: dict, version) -> Config:
         folderpath_stories,
         foldername_image,
         connect_always_images,
+        folderpath_images_shadow_copy,
         foldername_images_shadow_copy,
         connect_invalid_image_empty_image,
         empty_image,
         create_invalid_image_tags,
         show_error_loading_image,
         show_skip_loading_image,
+        show_skip_ignore_domain_url,
         show_chapter_name_loading_story,
         directory_exists_skip_download,
         waiting_time_between_downloads_of,
@@ -174,6 +179,7 @@ def read_config(config_file: dict, version) -> Config:
         http_img_alt_text,
         http_img_alt_text_cover,
         images_ignore_domain_url,
+        folderpath_personal_settings,
         foldername_personal_settings,
         suffix_personal_settings,
         create_always_personal_settings_file,

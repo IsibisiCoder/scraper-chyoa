@@ -32,12 +32,14 @@ class Config:
             folderpath_stories,
             foldername_image,
             connect_always_images,
+            folderpath_images_shadow_copy,
             foldername_images_shadow_copy,
             connect_invalid_image_empty_image,
             empty_image,
             create_invalid_image_tags,
             show_error_loading_image,
             show_skip_loading_image,
+            show_skip_ignore_domain_url,
             show_chapter_name_loading_story,
             directory_exists_skip_download,
             waiting_time_between_downloads_of,
@@ -48,6 +50,7 @@ class Config:
             http_img_alt_text,
             http_img_alt_text_cover,
             images_ignore_domain_url,
+            folderpath_personal_settings,
             foldername_personal_settings,
             suffix_personal_settings,
             create_always_personal_settings_file,
@@ -76,10 +79,19 @@ class Config:
         # Foldername and path
         self.folderpath_stories = folderpath_stories
         self.foldername_image = foldername_image
+        self.folderpath_images_shadow_copy = folderpath_images_shadow_copy
         self.foldername_images_shadow_copy = foldername_images_shadow_copy
+        self.path_images_shadow_copy = ""
+        if self.folderpath_images_shadow_copy:
+            if not self.folderpath_images_shadow_copy.endswith("/"):
+                self.folderpath_images_shadow_copy += "/"
+        self.path_images_shadow_copy = f"{self.folderpath_images_shadow_copy}{self.foldername_images_shadow_copy}/"
+
+
         self.foldername_story_with_id = ""
         self.show_error_loading_image = show_error_loading_image
         self.show_skip_loading_image = show_skip_loading_image
+        self.show_skip_ignore_domain_url = show_skip_ignore_domain_url
         self.show_chapter_name_loading_story = show_chapter_name_loading_story
         # Images
         self.create_invalid_image_tags = create_invalid_image_tags
@@ -95,7 +107,16 @@ class Config:
         self.directory_exists_skip_download = directory_exists_skip_download
 
         # personal tags
+        self.folderpath_personal_settings = folderpath_personal_settings
         self.foldername_personal_settings = foldername_personal_settings
+        self.path_personal_settings = ""
+
+        if self.folderpath_personal_settings:
+            self.path_personal_settings = f"{self.folderpath_personal_settings}"
+            if not self.path_personal_settings.endswith("/"):
+                self.path_personal_settings += "/"
+        self.path_personal_settings = f"{self.path_personal_settings}{self.foldername_personal_settings}/"
+
         self.suffix_personal_settings = suffix_personal_settings
         self.create_always_personal_settings_file = create_always_personal_settings_file
         self.personal_settings_default_file = personal_settings_default_file

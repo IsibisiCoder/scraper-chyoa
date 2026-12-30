@@ -107,6 +107,8 @@ class Story:
         self.folderpath_image = image_folderpath
 
     def create_folder_images_shadow_copy(self):
-        foldername_images_shadow_copy = self.config.foldername_images_shadow_copy
-        os.makedirs(foldername_images_shadow_copy, exist_ok=True)
-        self.foldername_images_shadow_copy = foldername_images_shadow_copy
+        os.makedirs(self.config.path_images_shadow_copy, exist_ok=True)
+
+    def create_folder_personal_settings(self):
+        path_personal_settings = self.config.path_personal_settings
+        os.makedirs(path_personal_settings, exist_ok=True)

@@ -1,6 +1,7 @@
 """read stories and save them"""
 #(c) 2025-2026 by IsibisiCoder, MIT-License, https://github.com/IsibisiCoder
 import re
+import locale
 import time
 import random
 import os
@@ -19,6 +20,7 @@ from chyoa_epub import ChyoaEpub
 from meta import Meta
 from node import Node
 from util import get_unique_filename, download_image, save, copy_css
+from datetime import datetime
 from personal_settings import PersonalSettings
 from translate import translate_text
 from story_data import load_chyoa_nodes, save_nodes as save_story_nodes
@@ -29,6 +31,9 @@ class Chyoa:
         """get all stories defined in urls"""
         print()
         # pylint: disable=W0612
+
+        locale.setlocale(locale.LC_TIME, "")
+
         print(f"[stories]       {len(urls)}")
         for url in urls:
             try:
@@ -56,6 +61,12 @@ class Chyoa:
                 story.set_header(story_header2, story_header1, story_header2)
                 root_chapter.set_header(story_header1, story_header2)
 
+                story.create_folder_images_shadow_copy()
+                story.create_folder_personal_settings()
+                if debug:
+                    print(f"root.personal_settingsFolderPath: {config.path_personal_settings}")
+                    print(f"root.folder_images_shadow_copy: {config.path_images_shadow_copy}")
+
                 # personal settings
                 personal_settings = PersonalSettings(debug, config, story)
                 personal_tags_of_story, images_replacement_url = personal_settings.read_personal_settings()
@@ -70,13 +81,14 @@ class Chyoa:
                     continue
                 story.create_folder(folder)
                 story.create_folder_image()
-                story.create_folder_images_shadow_copy()
                 if debug:
                     print(f"root.storyFolderpath: {story.folderpath_story}")
                     print(f"root.imageFolderPath: {story.folderpath_image}")
 
+                current_date = datetime.now()
+
                 print(f"[story]         {story.story_title}")
-                print(f"[downloading]   {url}")
+                print(f'[downloading]   {url}  -> start at {current_date.strftime("%x %X")}')
                 print(f"[folder]        {story.folderpath_story}")
                 #if personal_tags_of_story:
                 #    print("[personal]      personal tags found")

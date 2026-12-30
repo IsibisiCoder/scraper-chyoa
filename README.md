@@ -142,7 +142,9 @@ The following values must be set in the configuration:
 
 ```json
 “connect_always_images” = true
-“foldername_images_shadow_copy” = folder name, e.g., personal_settings/images
+"folderpath_images_shadow_copy" = specify the root path of the image shadow folder. The default is empty, so the image folder is created within the program directory.  
+“foldername_images_shadow_copy” = folder name, e.g., personal_settings/images. Note: If the path is changed after shadow copies of the images have already been created, the “replace url” in the story's personal_settings will no longer be correct.  
+"folderpath_images_shadow_copy" = specify the root path of the personal settings, default is empty.  
 ‘foldername_personal_settings’: “personal_settings”,
 “create_always_personal_settings_file”: true
 ```
@@ -221,6 +223,7 @@ A sample JSON file is included and looks like this:
   "override_html_sites": true,
   "show_error_loading_image": true,
   "show_skip_loading_image": true,
+  "show_skip_ignore_domain_url": false,
   "show_chapter_name_loading_story": false,
   "directory_exists_skip_download": true,
   "waiting_time_between_downloads_of": 2,
@@ -235,6 +238,7 @@ A sample JSON file is included and looks like this:
     "http_img_alt_text_cover": "Cover Image",
     "foldername_image": "image",
     "connect_always_images": true,
+    "folderpath_images_shadow_copy": "",
     "foldername_images_shadow_copy": "personal_settings/images",
     "create_invalid_image_tags": true,
     "connect_invalid_image_empty_image": true,
@@ -251,6 +255,7 @@ A sample JSON file is included and looks like this:
     "include_meta_in_epub": true
   },
   "personal_settings": {
+    "folderpath_personal_settings": "",
     "foldername_personal_settings": "personal_settings",
     "suffix_personal_settings": "mytags",
     "default_file": "default",
@@ -523,7 +528,9 @@ Hier müssen die Werte in folgenden Konfigurationen gesetzt sein:
 
 ```json
 "connect_always_images" = true
-"foldername_images_shadow_copy" = Ordnername, z.B. personal_settings/images
+"folderpath_images_shadow_copy" = Stammpfad des Ordners, der Default ist leer, so dass der Image-Ordner unterhalb des Programmverzeichnisses angelegt wird.  
+"foldername_images_shadow_copy" = Ordnername, z.B. personal_settings/images. Achtung: Wenn der Pfad geändert wird, wenn bereits Schatten-Kopien der Bilder angelegt wurden, so stimmt die replace url" in der personal_settings der Story nicht mehr.  
+"folderpath_images_shadow_copy" = Stammpfad des Ordners, der Default ist leer, so dass der personal_settings-Ordner unterhalb des Programmverzeichnisses angelegt wird.  
 "foldername_personal_settings": "personal_settings",
 "create_always_personal_settings_file": true
 ```
@@ -570,6 +577,7 @@ Eine Beispiel json-Datei ist enthalten und sieht wie folgt aus:
   "override_html_sites": true,
   "show_error_loading_image": true,
   "show_skip_loading_image": true,
+  "show_skip_ignore_domain_url": false,
   "show_chapter_name_loading_story": false,
   "directory_exists_skip_download": true,
   "waiting_time_between_downloads_of": 2,
@@ -584,6 +592,7 @@ Eine Beispiel json-Datei ist enthalten und sieht wie folgt aus:
     "http_img_alt_text_cover": "Cover Image",
     "foldername_image": "image",
     "connect_always_images": true,
+    "folderpath_images_shadow_copy": "",
     "foldername_images_shadow_copy": "personal_settings/images",
     "create_invalid_image_tags": true,
     "connect_invalid_image_empty_image": true,
@@ -600,6 +609,7 @@ Eine Beispiel json-Datei ist enthalten und sieht wie folgt aus:
     "include_meta_in_epub": true
   },
   "personal_settings": {
+    "folderpath_personal_settings": "",
     "foldername_personal_settings": "personal_settings",
     "suffix_personal_settings": "mytags",
     "default_file": "default",
