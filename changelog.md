@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 ## [1.5.2] - 2026-12-31
-Fixed:   An incorrect URI was written to `personalsettings` when the `folderpath_images_shadow_copy` configuration was set.
+Fixed:   An incorrect URI was written to `personalsettings` when the `folderpath_images_shadow_copy` configuration was set.  
 Changed: CSS files have been moved to the src folder.  
 
 ## [1.5.1] - 2026-12-30
